@@ -23,5 +23,15 @@ The pipeline at this point consisted of three main script files: simulate_batter
 * feature_engineering.py: Processes the raw simulation output into machine learning-ready datasets. It groups the data by individual cells, calculates the differential voltage ($dV/dQ$), maps these values into absolute voltage bins, and applies the strict 20% mutual coverage filter to eliminate data leakage.
 * ml_pipeline.py: Orchestrates the machine learning phase. It ingests the engineered features, manages data preprocessing (scaling and imputing), trains the classification models (such as Random Forest and XGBoost), and evaluates their predictive accuracy.
 
+The pipeline also uses a clear directory structure. The **`data/`** folder contains synthesized CSV files, including both raw PyBaMM outputs and extracted ML features, as well as plots and simulation logs. The **`models/`** folder contains the exported files needed for production deployment, such as the trained classifier, scaler, imputer, and feature lists. 
 
+The **`models/`** directory contains the trained classifier and all preprocessing artifacts needed to make predictions on new battery data:
+
+* **`best_battery_classifier.joblib`**: The selected trained model used to predict battery chemistry.
+* **`feature_imputer.joblib`**: The fitted imputer used to handle missing feature values.
+* **`feature_names.json`**: Stores the feature names and their required order.
+* **`label_encoder.joblib`**: Converts between battery chemistry labels and their numerical representations.
+* **`feature_scaler.joblib`**: Stores the fitted scaling transformation applied to features before prediction.
+
+Together, these files allow the trained pipeline to be applied consistently to new data without retraining the model. Finally, **`experiments/`** is used to store copies of scripts and results from different tests, such as `RESULTS.md` summaries, keeping these experiments separate from the core pipeline.
 
