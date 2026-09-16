@@ -1,9 +1,9 @@
 # Methodology and Pipeline Architecture
 
 ## Introduction
-The core objective of this project is to develop a robust, scalable pipeline for classifying electric vehicle battery chemistries (LFP vs. NMC) using partial discharge curves. To achieve this, we required a system that could generate synthetic data, extract physically meaningful features, and train machine learning models while remaining highly resistant to data leakage and overfitting. This section outlines the evolution of our methodology and the resulting architecture.
+The aim of this project is to classify electric vehicle battery chemistries (LFP vs. NMC) using machine learning. This page contains the initial development of the main pipeline, generating synthetic data, extracting physically meaningful features, and train machine learning models.
 
-## Phase 1: Baseline Recreation and Initial Testing
+## 1: Baseline Recreation and Initial Testing
 Initially, the methodology proposed in _Identification of cell chemistries in lithium-ion batteries: Improving the assessment for recycling and second-life_ by Wett et al. was recreated using PyBaMM, introducing several key modifications:
 
 * While the original article compared four machine learning models, we opted to proceed with their best-performing model, Random Forest. Additionally, we introduced XGBoost, a sequential ensemble model based on gradient boosting.
@@ -13,7 +13,7 @@ Initially, the methodology proposed in _Identification of cell chemistries in li
 
 We then evaluated the model’s performance across different initial SOC intervals, since the real-world batteries we are targeting are typically received at a very low SOC. The accuracy remained suspiciously high across all tests, reaching 98% even when the initial SOC was limited to 0.05–0.20. 
 
-## Phase 2: Injecting Realistic Noise and Resolving Leakage
+## 2: Injecting Realistic Noise and Resolving Leakage
 The exceptionally high accuracy suggested that the model was relying on clean, uniform simulation data rather than learning robust, physical features. To address this, we introduced several modifications to the PyBaMM simulations to inject realistic noise and environmental variation:
 
 * **Variable Ambient Temperature (0–35°C):** Simulated the effect of temperature on internal resistance by manually adjusting conductivity (~2% shift per degree from a 25°C baseline).
