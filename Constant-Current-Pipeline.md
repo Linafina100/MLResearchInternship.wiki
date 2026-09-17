@@ -5,19 +5,19 @@ Our initial workflow evaluated pulsed discharge protocols—discharging cells fo
 
 Four different experiments were tested.
 
-03_continuous_discharge_soc_sweep: Continuous discharge + SOC sweep
+**03_continuous_discharge_soc_sweep: Continuous discharge + SOC sweep**
 
 This experiment replaced that the pulse protocol with a continuous constant-current discharge (fixed 0.6C, no rests) and re-ran the same 4-interval SOC-availability sweep (0.7-1.0, 0.5-0.8, 0.3-0.6, 0.1-0.4). It also changed how dV/dQ is computed: since there are no pulse boundaries to anchor on, it's computed between every consecutive raw sample instead.
 
-04_pulse_variable_discharge_soc_sweep: Pulse protocol with randomized discharge rate
+**04_pulse_variable_discharge_soc_sweep: Pulse protocol with randomized discharge rate**
 
 This expiriment uses pulse protocol, but instead of a fixed pulse current, each battery draws its own random C-rate (0.1C–0.5C). This nearly destroyed the signal — only the highest-SOC interval (0.7-1.0) kept any usable bin (81.6%); the other three intervals had zero surviving bins. The root cause (confirmed via diagnostics, not just hypothesized): the pulse protocol only samples voltage once per pulse. At higher current, each pulse covers more capacity, so consecutive samples land farther apart in voltage — a fixed 0.1V bin increasingly falls between two samples rather than catching one. This is a sampling-resolution problem, and it gets worse as C-rate increases.
 
-05_bin_interpolation_fix: Bin-interpolation fix (attempted fix for 04)
+**05_bin_interpolation_fix: Bin-interpolation fix (attempted fix for 04)**
 
 Proposed fix for 04's sampling-resolution problem: instead of assigning a pulse's dV/dQ value to only the bin its ending voltage lands in, assign that value to every bin the pulse's voltage span crosses (interpolation). Re-ran feature engineering + ML on 04's existing raw data, no new simulation. Unfortunately teh fix didn't work and made things worse. It confirmed coverage genuinely improves in previously-skipped bins, but couldn't rescue the two fully-collapsed intervals, because their real problem was chemistries never overlapping in voltage range at all.
 
-06_cont_random_discharge_soc_sweep: Continuous discharge + randomized C-rate + lower cutoffs
+**06_cont_random_discharge_soc_sweep: Continuous discharge + randomized C-rate + lower cutoffs**
 
 Took the continuous-discharge protocol from 03 and made discharge rate a per-battery random draw too (0.2C–1.0C, wider range than 04's pulse version), plus simultaneously lowered the voltage cutoffs (LFP 1.8V→1.5V, NMC 2.3V→1.8V. Unlike 04's near-total collapse, this held up well — 89-99% accuracy across all 4 intervals, 6-8 surviving bins each. The reasoning given: continuous discharge doesn't have 04's sampling-resolution problem, since PyBaMM's adaptive solver samples the whole trace finely regardless of current, so randomizing C-rate on top of continuous discharge doesn't reproduce the same collapse it caused on top of pulse discharge.
 
