@@ -1,7 +1,5 @@
-
-
 # Experimental data testing
-## Test 1 LINA
+## Test 1 (LINA)
 
 
 ### Data
@@ -98,12 +96,9 @@ approach.
 
 
 ## Test 2: CALCE experimental data
+
 ## Introduction
 To test the simulated training data pipeline on experimental data the folder experimental/09_calce_data_integration was created. Experimental data was downloaded from https://calce.umd.edu/battery-data. INR 18650-20R data for cell chemistry LiNiMnCo/Graphite (Sample 1 and 2 at 25 degrees celcius) and A123 Battery data (low-current OCV file for 25 degrees celcius) for cell chemistry LiFePO4 was downloaded. 
-
-## architectural changes and design decisions
-is this what has changed?
-- maybe write this later 
 
 
 ## Pipeline workflow
@@ -111,7 +106,7 @@ overall pipeline workflow  - graph thing to see how fiels contribute to ml_pipel
 
 
 ### 1. Build merged experimental dataset (build_calce_dataset.py)
-The main purpose of this script is to turn raw CALCE experimental battery data into a single, standardized dataset that can we used in an machine learning pipeline. The script consists of two main stages: first processing of each raw CALCE file individually and secondly merging of all processed files into one merged .CSV file. 
+The main purpose of this script is to turn raw CALCE experimental battery data into a single, standardised dataset that can be used in an machine learning pipeline. The script consists of two main stages: firstly processing of each raw CALCE file individually and secondly merging of all processed files into one merged .CSV file. 
 
 * The function parse_calce_discharge_file handles one battery file at time. Variating column names are mapped to project-standard names, making the output compatible with the feature engineering pipeline. Units are also standardized. Discharge segments are filtered out based on current or voltage trends. Capacity and SOH are computed if not already known (SOH values are also clamped into an interval of [0.5, 0.1]). Metadata columns are also standardized. 
 
@@ -121,7 +116,7 @@ The main purpose of this script is to turn raw CALCE experimental battery data i
 ### 2. Feature engineering (feature_engineering_calce.py)
 The file feature_engineering_calce.py, based on the workflow of feature_engineering_const_random.py, turns raw time-series into a single feature table. The feature table has one row per battery and uses voltage-binned dV/dQ features. 
 
-* The main function create_features_by_voltage_bins uses the CALCE dataset as input and out
+* The main function create_features_by_voltage_bins uses the CALCE dataset as input to create the voltage-binned features. One battery ID is created from each battery trace and voltage bin boundaries are defined. The script creates bins from 1.8 V to 4.3 V in increments of 0.1 V. This results in bin names such as dV_dQ_2.0_1.9. The script then loops over each battery, ensuring the discharge is processed in time order and missing capacities are replaced. Voltage and capacity differences are computed to form dV/dQ ratios. Non-feature metadata is collected for each battery. Then, dV/dQ are computed and binned by voltage. For each voltage bin, all dV/dQ are averaged as scalars are ideal as machine learning input. Voltage bins absent of batteries are removed to shrink the feature table. The output is saved in a .csv file. 
 
 
 started from feature engi in 05_cont but with mdoerations to be able to take the different input which is the outout from build calce dataset.py. 
