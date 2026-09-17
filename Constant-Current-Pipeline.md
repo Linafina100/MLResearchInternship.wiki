@@ -112,9 +112,7 @@ When batteries arrive heavily discharged, the classification task becomes signif
 
 *Figure 4: XGBoost evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.1-0.4 SOC interval.*
 
-As seen in the raw discharge curves (Figure 3), at low SOC, we are only sampling the final, steep portion of the discharge cycle. Here, LFP loses its characteristic flat plateau and begins to drop sharply, making it look much more like NMC. 
-
-This physical overlap creates confusion for the machine learning model. The confusion matrix in Figure 3 shows the model misclassifying 9 out of 95 samples. Furthermore, because there is no longer a single "magic" bin that cleanly separates the two chemistries, the feature importance is heavily spread out. The model is forced to scrounge for clues across 5 or 6 different voltage bins just to make an educated guess.
+At the lowest and hardest interval the accuracy is just 90.53%. The raw discharge curves cover a much narrower capacity range (SOC 0.1-0.4 is a smaller slice of each battery's discharge), but the same LFP-plateau/NMC-slope shape is still visible. In Figure 3, NMC's mean profile now sits around -28 V/Ah for every bin instead of trending down from near 0, this window only samples the already-steep part of NMC's curve. LFP has picked up a real slope of its own, from -2 to -8 V/Ah. However, the high variance among individual cells causes their statistical distributions to overlap to a higher extent, which shows up as the most classifier errors of the sweep: XGBoost misread 4 LFP cells as NMC and 5 NMC cells as LFP (9 of 95 test samples), also its most balanced importance distribution (dV_dQ_V_3.2_3.1 at 37%, five other bins in the 7-18% range).
 
 ---
 
