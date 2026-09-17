@@ -1,11 +1,9 @@
 
 
 # Experimental data testing
+## Test 1 LINA
 
-## Introduction
-To test the simulated training data pipeline on experimental data the folder experimental/09_calce_data_integration was created. Experimental data was downloaded from https://calce.umd.edu/battery-data. INR 18650-20R data for cell chemistry LiNiMnCo/Graphite (Sample 1 and 2 at 25 degrees celcius) and A123 Battery data (low-current OCV file for 25 degrees celcius) for cell chemistry LiFePO4 was downloaded. 
 
-## Test 1
 ### Data
 
 - **LFP**: `DownloadedData/ENSAYOSBATERIA/` — a single real LFP cell
@@ -97,6 +95,11 @@ chemistry. A real test of this kind needs, at minimum:
 Until data meeting those conditions is available, this real-data
 combination cannot be used to validate (or invalidate) the classification
 approach.
+
+
+## Test 2: CALCE experimental data
+## Introduction
+To test the simulated training data pipeline on experimental data the folder experimental/09_calce_data_integration was created. Experimental data was downloaded from https://calce.umd.edu/battery-data. INR 18650-20R data for cell chemistry LiNiMnCo/Graphite (Sample 1 and 2 at 25 degrees celcius) and A123 Battery data (low-current OCV file for 25 degrees celcius) for cell chemistry LiFePO4 was downloaded. 
 
 ## architectural changes and design decisions
 is this what has changed?
