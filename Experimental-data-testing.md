@@ -2,7 +2,8 @@
 
 ## Introduction
 To test the simulated training data pipeline on experimental data the folder experimental/09_calce_data_integration was created. Experimental data was downloaded from https://calce.umd.edu/battery-data. INR 18650-20R data for cell chemistry LiNiMnCo/Graphite (Sample 1 and 2 at 25 degrees celcius) and A123 Battery data (low-current OCV file for 25 degrees celcius) for cell chemistry LiFePO4 was downloaded. 
-r
+
+To validate our PyBaMM-simulated, the training pipeline was tested against real-world data. The testing was performed with two different experimental data sources. The first approach evaluates the model on a dataset of continuous discharge cycles, combining data from two independent studies for each battery chemistry into a single dataset. The second test evaluates the model on a set of cells from the CALCE battery database. 
 
 ## architectural changes and design decisions
 is this what has changed?
