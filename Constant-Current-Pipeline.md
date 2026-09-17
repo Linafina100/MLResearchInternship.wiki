@@ -82,30 +82,37 @@ A full simulation sweep covering all four SOC intervals took approximately 4.8 m
 
 In the first tests with constant discharge (no pulses), only batteries that were in relatively good condition (State of Health between 60% and 85%) were simulated. Under those conditions, the model's accuracy was very high, scoring between 96% and 100% across all intervals. However, when the tests were expanded to include much older, heavily degraded batteries, the accuracy dropped slightly. This drop is completely expected and makes physical sense. As batteries degrade over time, their unique discharge patterns (dV/dQ signatures) begin to change and look more alike. Because the signals from old LFP and old NMC batteries overlap more, it simply becomes harder for the machine learning model to tell them apart.
 
-When evaluating the machine learning pipeline, we observed a significant difference in how easily the models could separate LFP and NMC chemistries depending on the initial State of Charge (SOC). To illustrate this, we compare our best-performing interval against our most challenging one.
+When evaluating the machine learning pipeline, a difference in how easily the models could separate LFP and NMC chemistries depending on the initial State of Charge (SOC) was observed. Below, the best-performing interval is compared against the worst-performing interval.
 
 ### The Easy Case: High SOC (0.5–0.8)
 
 In the upper-middle regions of the discharge curve, the two chemistries exhibit fundamentally different electrochemical behaviors, making classification highly accurate (98.96%).
 
-![dV/dQ profiles, SOC 0.5-0.8](plots/dvdq_profiles_soc_0.5-0.8.png)
-*Figure 1: Mean $dV/dQ$ profiles for LFP and NMC at 0.5-0.8 SOC. The shaded regions represent variance across the simulated batteries.*
+<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/06_cont_random_discharge_soc_sweep/plots/dvdq_profiles_soc_0.5-0.8.png" alt="dV/dQ profiles, SOC 0.5-0.8" width="600"/>
 
-This $dV/dQ$ profile plot clearly shows what the machine learning model is "looking at". LFP (blue) sits on a long, flat voltage plateau, resulting in a mean $dV/dQ$ profile that stays very close to 0 V/Ah. In contrast, NMC (orange) slopes continuously, meaning its voltage drops steadily as capacity is drained, pushing its $dV/dQ$ profile sharply downward. 
+*Figure 1: Mean dV/dQ profiles for LFP and NMC at 0.5-0.8 SOC. The shaded regions represent variance across the simulated batteries.*
 
-Because this mathematical separation is so clean, the Random Forest model is able to rely almost entirely on a single voltage bin (`dV_dQ_V_3.3_3.2`, taking 41% of the feature importance) to achieve near-perfect classification, misclassifying only 1 out of 96 samples.
+<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/06_cont_random_discharge_soc_sweep/plots/ml_eval_plots_soc_0.5-0.8.png" alt="ML evaluation, SOC 0.5-0.8" width="600"/>
+
+*Figure 2: XGBoost evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.5-0.8 SOC interval.*
+
+In Figure 1, this *dV/dQ* profile plot clearly shows what the machine learning model is "looking at". LFP (blue) sits on a long, flat voltage plateau, resulting in a mean *dV/dQ* profile that stays very close to 0 V/Ah. In contrast, NMC (orange) slopes continuously, meaning its voltage drops steadily as capacity is drained, pushing its *dV/dQ* profile sharply downward.
+
+Because this mathematical separation is so clean, the Random Forest model is able to rely almost entirely on a single voltage bin (`dV_dQ_V_3.3_3.2`, taking 41% of the feature importance) to achieve near-perfect classification, misclassifying only 1 out of 96 samples, seen in Figure 2.
 
 ### The Hard Case: Low SOC (0.1–0.4)
 
 When batteries arrive heavily discharged, the classification task becomes significantly harder. The accuracy in the 0.1–0.4 SOC interval dropped to 90.53%, which is the lowest across our sweep.
 
-![Discharge curves, SOC 0.1-0.4](plots/discharge_curves_soc_0.1-0.4.png)
-*Figure 2: Raw continuous discharge curves at 0.1-0.4 SOC. The physical voltage profiles of the two chemistries begin to overlap significantly at deep discharge depths.*
+<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/06_cont_random_discharge_soc_sweep/plots/discharge_curves_soc_0.1-0.4.png" alt="Discharge curves, SOC 0.1-0.4" width="600"/>
 
-![ML evaluation, SOC 0.1-0.4](plots/ml_eval_plots_soc_0.1-0.4.png)
-*Figure 3: XGBoost evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.1-0.4 SOC interval.*
+*Figure 3: Raw continuous discharge curves at 0.1-0.4 SOC. The physical voltage profiles of the two chemistries begin to overlap significantly at deep discharge depths.*
 
-As seen in the raw discharge curves (Figure 2), at low SOC, we are only sampling the final, steep portion of the discharge cycle. Here, LFP loses its characteristic flat plateau and begins to drop sharply, making it look much more like NMC. 
+<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/06_cont_random_discharge_soc_sweep/plots/ml_eval_plots_soc_0.1-0.4.png" alt="ML evaluation, SOC 0.1-0.4" width="600"/>
+
+*Figure 4: XGBoost evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.1-0.4 SOC interval.*
+
+As seen in the raw discharge curves (Figure 3), at low SOC, we are only sampling the final, steep portion of the discharge cycle. Here, LFP loses its characteristic flat plateau and begins to drop sharply, making it look much more like NMC. 
 
 This physical overlap creates confusion for the machine learning model. The confusion matrix in Figure 3 shows the model misclassifying 9 out of 95 samples. Furthermore, because there is no longer a single "magic" bin that cleanly separates the two chemistries, the feature importance is heavily spread out. The model is forced to scrounge for clues across 5 or 6 different voltage bins just to make an educated guess.
 
