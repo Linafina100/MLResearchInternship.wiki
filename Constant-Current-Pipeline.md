@@ -68,7 +68,46 @@ To evaluate model sensitivity against partial State-of-Charge operating windows,
 
 * **Discharge Behavior:** LFP exhibits an extensive flat voltage plateau near $3.2\text{--}3.3\text{ V}$, whereas NMC maintains a steady slope across its discharge trajectory. Increased C-rates introduce visible vertical offsets ($IR$ drop) without altering intrinsic phase-change slopes.
 * **$\mathrm{d}V/\mathrm{d}Q$ Signatures:** LFP features cluster near zero across the plateau region ($3.2\text{ V} \le V \le 3.4\text{ V}$), while NMC maintains negative differential gradients throughout active discharge.
-* **Classification Accuracy:** Random Forest and XGBoost achieve near 100$\%$ classification accuracy across all tested SOC windows. Even within partial SOC slices lacking high-voltage NMC signatures, the subtle differential resistance differences within the plateau provide sufficient signal for chemistry separation.
+
+## Results (post-fix, SOH 50-85%, colsample_bytree=0.8)
+
+| SOC Interval | RF Accuracy | XGB Accuracy | Surviving Bins | Runtime |
+|---|---|---|---|---|
+| 0.7-1.0 | 96.91% | 96.91% | 8 bins (`3.4-3.3` down to `2.7-2.6`) | 1.2 min |
+| 0.5-0.8 | 98.96% | 98.96% | 8 bins (same range) | 1.2 min |
+| 0.3-0.6 | 97.89% | 98.95% | 7 bins (`3.3-3.2` down to `2.7-2.6`) | 1.2 min |
+| 0.1-0.4 | 89.47% | 90.53% | 6 bins (`3.2-3.1` down to `2.7-2.6`) | 1.2 min |
+
+A full simulation sweep covering all four SOC intervals took approximately 4.8 minutes to complete. During the simulation, 13 out of 498 battery configurations consistently failed to solve. These failures were identical across every run: they were all NMC batteries, and they all crashed with the PyBaMM error: ValueError: Q_Li=... is outside the range of possible values. This happens because a high amount of random noise was injected into our parameters (temperature, capacity, and resistance). Occasionally, this creates a combination of parameters that is electrochemically impossible, causing PyBaMM to reject the battery during the initial setup phase. Because the battery fails to build in the software, it crashes before the actual discharge test even begins.Therefore, rather than trying to artificially fix or guess the missing data (imputation), the pipeline is designed to strictly exclude these failed runs. They are dropped entirely, ensuring that our machine learning models are only trained on complete, physically valid battery data.
+
+In the first tests with constant discharge (no pulses), only batteries that were in relatively good condition (State of Health between 60% and 85%) were simulated. Under those conditions, the model's accuracy was very high, scoring between 96% and 100% across all intervals. However, when the tests were expanded to include much older, heavily degraded batteries, the accuracy dropped slightly. This drop is completely expected and makes physical sense. As batteries degrade over time, their unique discharge patterns (dV/dQ signatures) begin to change and look more alike. Because the signals from old LFP and old NMC batteries overlap more, it simply becomes harder for the machine learning model to tell them apart.
+
+When evaluating the machine learning pipeline, we observed a significant difference in how easily the models could separate LFP and NMC chemistries depending on the initial State of Charge (SOC). To illustrate this, we compare our best-performing interval against our most challenging one.
+
+### The Easy Case: High SOC (0.5–0.8)
+
+In the upper-middle regions of the discharge curve, the two chemistries exhibit fundamentally different electrochemical behaviors, making classification highly accurate (98.96%).
+
+![dV/dQ profiles, SOC 0.5-0.8](plots/dvdq_profiles_soc_0.5-0.8.png)
+*Figure 1: Mean $dV/dQ$ profiles for LFP and NMC at 0.5-0.8 SOC. The shaded regions represent variance across the simulated batteries.*
+
+This $dV/dQ$ profile plot clearly shows what the machine learning model is "looking at". LFP (blue) sits on a long, flat voltage plateau, resulting in a mean $dV/dQ$ profile that stays very close to 0 V/Ah. In contrast, NMC (orange) slopes continuously, meaning its voltage drops steadily as capacity is drained, pushing its $dV/dQ$ profile sharply downward. 
+
+Because this mathematical separation is so clean, the Random Forest model is able to rely almost entirely on a single voltage bin (`dV_dQ_V_3.3_3.2`, taking 41% of the feature importance) to achieve near-perfect classification, misclassifying only 1 out of 96 samples.
+
+### The Hard Case: Low SOC (0.1–0.4)
+
+When batteries arrive heavily discharged, the classification task becomes significantly harder. The accuracy in the 0.1–0.4 SOC interval dropped to 90.53%, which is the lowest across our sweep.
+
+![Discharge curves, SOC 0.1-0.4](plots/discharge_curves_soc_0.1-0.4.png)
+*Figure 2: Raw continuous discharge curves at 0.1-0.4 SOC. The physical voltage profiles of the two chemistries begin to overlap significantly at deep discharge depths.*
+
+![ML evaluation, SOC 0.1-0.4](plots/ml_eval_plots_soc_0.1-0.4.png)
+*Figure 3: XGBoost evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.1-0.4 SOC interval.*
+
+As seen in the raw discharge curves (Figure 2), at low SOC, we are only sampling the final, steep portion of the discharge cycle. Here, LFP loses its characteristic flat plateau and begins to drop sharply, making it look much more like NMC. 
+
+This physical overlap creates confusion for the machine learning model. The confusion matrix in Figure 3 shows the model misclassifying 9 out of 95 samples. Furthermore, because there is no longer a single "magic" bin that cleanly separates the two chemistries, the feature importance is heavily spread out. The model is forced to scrounge for clues across 5 or 6 different voltage bins just to make an educated guess.
 
 ---
 
