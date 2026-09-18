@@ -197,10 +197,20 @@ A full simulation sweep covering all four SOC intervals took approximately 14.3 
 
 Compared to the randomized C-rate sweep in experiment 06, fixing the discharge rates to deterministic levels ($0.2\text{C}$, $0.5\text{C}$, $1.0\text{C}$) produced higher and more resilient classification metrics. Rather than having models struggle with randomized operational currents smeared across cell degradation states, testing identical cells deterministically across three discrete loads allows the tree-based ensembles to resolve kinetic polarization offsets cleanly.
 
-Below, the best-performing upper interval is compared against the deep-discharge interval.
 
 ### High SOC (0.5–0.8)
 
 In the upper-middle operating region, the two chemistries exhibit completely distinct voltage gradients, resulting in flawless classification (100.00% across both Random Forest and XGBoost).
 
+<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/10_constant_current_three/plots/discharge_curves_soc_0.5-0.8.png" alt="Discharge curves, SOC 0.5-0.8" width="600"/>
 
+*Figure 5: Mean dV/dQ profiles for LFP and NMC at 0.5-0.8 SOC under predefined C-rates.*
+
+
+<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/10_constant_current_three/plots/ml_eval_plots_soc_0.5-0.8.png" alt="ML evalutaion plot, SOC 0.5-0.8" width="600"/>
+
+*Figure 6: Random Forest evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.5-0.8 SOC interval.*
+
+In Figure 5, the *dV/dQ* profile plot demonstrates why classification is mathematically trivial in this regime. LFP sits directly on its core plateau, holding its mean derivative flat at $0\text{ V/Ah}$, while NMC maintains a sustained downward slope. 
+
+Because the discrete C-rates avoid blurring the derivative values across intermediate loads, the feature distributions do not overlap. In Figure 6, the confusion matrix shows 0 misclassifications out of 97 holdout test samples (51 LFP and 46 NMC), achieving perfect $1.00$ precision and recall across both classes.
