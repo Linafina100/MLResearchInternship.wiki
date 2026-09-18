@@ -136,5 +136,45 @@ At the lowest and hardest interval the accuracy is just 90.53%. The raw discharg
 
 ---
 
-## Next Steps: Predefined C-Rate Benchmark
-*(To be completed: Comparative analysis using deterministic C-rate steps [e.g., 0.2C, 0.5C, 1.0C] to isolate kinetic aging effects from operational load variance).*
+## Predefined C-Rates Benchmark
+
+Following initial experiments with continuous uniform C-rate sampling ($0.2\text{C}$–$1.0\text{C}$), we transitioned to evaluating a deterministic benchmark grid across three discrete discharge rates: **$0.2\text{C}$, $0.5\text{C}$, and $1.0\text{C}$**. 
+
+This protocol isolates operational load variance from electrochemical aging kinetics, verifying whether deterministic polarization steps enhance or hinder classifier separation across partial SOC regimes.
+
+---
+
+### 1. Simulation (`simulate_batteries_const_three.py`)
+
+The primary architectural update replaces the pseudo-random C-rate sampler with an exhaustive nested grid:
+
+* **Deterministic Nested Loop:** Rather than sampling `c_rate = random.uniform(0.2, 1.0)`, rates are locked to `PREDEFINED_C_RATES = [0.2, 0.5, 1.0]`. For each unique randomly generated cell condition (initial SOC, SOH degradation, ambient temperature, and NMC parameter set), the exact same battery state is discharged across all three C-rates.
+* **Dataset Balancing:** To maintain equivalent statistical volume (~250 curves per chemistry) without prolonging PyBaMM execution times, `variations_per_size` was scaled down from 83 to 28:
+  $$\text{Dataset Volume} = 3 \text{ cell sizes} \times 28 \text{ variations} \times 3 \text{ C-rates} = 252 \text{ runs per chemistry (504 total)}$$
+
+* **Monotonic Run Tracking (`variation_id`):** A global increment counter assigns distinct IDs to every discharge trajectory, preventing paired C-rate runs from collapsing during grouping stages.
+* **Categorical Visual Inspection:** The dual-panel overview plot's right panel was adapted from a continuous viridis colormap to discrete categorical traces (Green = $0.2\text{C}$, Blue = $0.5\text{C}$, Red = $1.0\text{C}$) with explicit legend handles, making ohmic ($IR$) polarization shifts directly inspectable across rates.
+
+---
+
+### 2. Feature Engineering (`feature_engineering_const_three.py`)
+
+* **Uniform Voltage Grid:** Bins continuous discharge trajectories into uniform $0.1\text{ V}$ increments between $1.5\text{ V}$ and $4.3\text{ V}$.
+* **Noise Filtering:** Applies a Savitzky-Golay filter (window length $\le 21$, 2nd-order polynomial) to prevent $\mathrm{d}V/\mathrm{d}Q$ divergence, filtering static intervals where $\Delta Q \le 10^{-5}\text{ Ah}$.
+* **Mutual Chemistry Coverage:** Drops voltage bins failing a mutual threshold (`min_chemistry_coverage=0.2`), preventing median imputation from injecting artificial predictive shortcuts into single-chemistry bins.
+
+
+---
+
+### 3. Machine Learning Pipeline (`ML_pipeline_const_three.py`)
+
+* **Leakage-Free Validation:** Evaluates `RandomForestClassifier` and `XGBClassifier` using 5-fold `StratifiedGroupKFold` split on `Battery_ID` to prevent intra-battery time-series leakage.
+* **Feature Sanitization:** Drops all cell metadata (including `C_Rate`, `Current [A]`, and `Target_Capacity_Ah`), restricting training purely to active $\mathrm{d}V/\mathrm{d}Q$ voltage bins.
+* **Artifact Storage:** Persists trained model files (`.joblib`), encoders, scalers, and diagnostic figures (confusion matrix and feature importance rankings) to `data/const_three_soc_<interval>/models/`.
+
+---
+
+### 4. Automated Sweep Orchestrator (`sweep_const_discharge_three.py`)
+
+* **Subprocess Isolation:** Automates sweeps across the four SOC operating windows (`1.0–0.7`, `0.8–0.5`, `0.6–0.3`, `0.4–0.1`) using a non-interactive backend (`MPLBACKEND="Agg"`) to prevent memory leaks and UI thread blocking.
+* **Metrics Compilation:** Collects RF/XGB validation accuracies, active bin counts, and top-weighted feature columns across all slices, appending summary rows into `continuous_discharge_soc_sweep_results.csv`.
