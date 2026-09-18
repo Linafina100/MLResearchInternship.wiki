@@ -3,7 +3,7 @@
 ## Introduction
 Our initial workflow evaluated pulsed discharge protocols—discharging cells for 30 minutes followed by a 1-hour relaxation period, repeated across 5, 10, 15, 20, and 25 step sequences to reproduce the methodology of Wett et al. (2024). However, open-source experimental battery repositories lack comparable pulse-relaxation profiles, typically recording continuous constant-current (CC) discharge routines instead. To facilitate robust sim-to-real transfer, the pipeline was transitioned to continuous CC discharge.
 
-Four different experiments were tested.
+Five different experiments were tested.
 
 **03_continuous_discharge_soc_sweep: Continuous discharge + SOC sweep**
 
@@ -21,11 +21,15 @@ Proposed fix for 04's sampling-resolution problem: instead of assigning a pulse'
 
 Took the continuous-discharge protocol from 03 and made discharge rate a per-battery random draw too (0.2C–1.0C, wider range than 04's pulse version), plus simultaneously lowered the voltage cutoffs (LFP 1.8V→1.5V, NMC 2.3V→1.8V. Unlike 04's near-total collapse, this held up well — 89-99% accuracy across all 4 intervals, 6-8 surviving bins each. The reasoning given: continuous discharge doesn't have 04's sampling-resolution problem, since PyBaMM's adaptive solver samples the whole trace finely regardless of current, so randomizing C-rate on top of continuous discharge doesn't reproduce the same collapse it caused on top of pulse discharge.
 
-The following method and results are from the experiment 06_cont_random_discharge_soc_sweep.
+**10_constant_current_three: Continous discharge + three predetermined C-rates**
+
+Took the continous-discharfe protocol from 06 and made the discharge rate to be of a predefined size (0.2, 0.5 or 1C). Results 
+
+The following method and results are from the experiment 06_cont_random_discharge_soc_sweep and 10_constant_current_three.
 
 ---
 
-## Architectural Changes & Design Decisions
+## General Architectural Changes & Design Decisions
 
 * **Voltage-Domain vs. SOC-Domain Binning:** Real-world battery management systems (BMS) cannot directly measure true State-of-Charge (SOC). Features are extracted over fixed voltage windows rather than SOC bins, avoiding circular dependencies on unobservable states.
 * **Cutoff Limits ($V_{\min}$):** Simulating discharge down to $0.0\text{ V}$ causes PyBaMM differential-algebraic equation (DAE) solver divergence because the Single Particle Model (SPM) assumes intercalation continues indefinitely without modeling copper dissolution or phase collapse. Furthermore, terminal voltages below $1.8\text{ V}$ contain sparse, noise-dominated measurements that offer minimal chemistry separation. Cutoffs are fixed to **$1.5\text{ V}$ (LFP)** and **$1.8\text{ V}$ (NMC)**.
@@ -84,7 +88,7 @@ To evaluate model sensitivity against partial State-of-Charge operating windows,
 
 ---
 
-## Experimental Observations
+## Experimental Observations: Randomized C-Rate Protocol
 
 * **Discharge Behavior:** LFP exhibits an extensive flat voltage plateau near $3.2\text{--}3.3\text{ V}$, whereas NMC maintains a steady slope across its discharge trajectory. Increased C-rates introduce visible vertical offsets ($IR$ drop) without altering intrinsic phase-change slopes.
 * **$\mathrm{d}V/\mathrm{d}Q$ Signatures:** LFP features cluster near zero across the plateau region ($3.2\text{ V} \le V \le 3.4\text{ V}$), while NMC maintains negative differential gradients throughout active discharge.
@@ -136,13 +140,12 @@ At the lowest and hardest interval the accuracy is just 90.53%. The raw discharg
 
 ---
 
-## Predefined C-Rates Benchmark
+## Pipeline Workflow: Predefined C-Rates Protocol
 
 Following initial experiments with continuous uniform C-rate sampling ($0.2\text{C}$–$1.0\text{C}$), we transitioned to evaluating a deterministic benchmark grid across three discrete discharge rates: **$0.2\text{C}$, $0.5\text{C}$, and $1.0\text{C}$**. 
 
 This protocol isolates operational load variance from electrochemical aging kinetics, verifying whether deterministic polarization steps enhance or hinder classifier separation across partial SOC regimes.
 
----
 
 ### 1. Simulation (`simulate_batteries_const_three.py`)
 
@@ -155,7 +158,6 @@ The primary architectural update replaces the pseudo-random C-rate sampler with 
 * **Monotonic Run Tracking (`variation_id`):** A global increment counter assigns distinct IDs to every discharge trajectory, preventing paired C-rate runs from collapsing during grouping stages.
 * **Categorical Visual Inspection:** The dual-panel overview plot's right panel was adapted from a continuous viridis colormap to discrete categorical traces (Green = $0.2\text{C}$, Blue = $0.5\text{C}$, Red = $1.0\text{C}$) with explicit legend handles, making ohmic ($IR$) polarization shifts directly inspectable across rates.
 
----
 
 ### 2. Feature Engineering (`feature_engineering_const_three.py`)
 
@@ -164,17 +166,41 @@ The primary architectural update replaces the pseudo-random C-rate sampler with 
 * **Mutual Chemistry Coverage:** Drops voltage bins failing a mutual threshold (`min_chemistry_coverage=0.2`), preventing median imputation from injecting artificial predictive shortcuts into single-chemistry bins.
 
 
----
-
 ### 3. Machine Learning Pipeline (`ML_pipeline_const_three.py`)
 
 * **Leakage-Free Validation:** Evaluates `RandomForestClassifier` and `XGBClassifier` using 5-fold `StratifiedGroupKFold` split on `Battery_ID` to prevent intra-battery time-series leakage.
 * **Feature Sanitization:** Drops all cell metadata (including `C_Rate`, `Current [A]`, and `Target_Capacity_Ah`), restricting training purely to active $\mathrm{d}V/\mathrm{d}Q$ voltage bins.
 * **Artifact Storage:** Persists trained model files (`.joblib`), encoders, scalers, and diagnostic figures (confusion matrix and feature importance rankings) to `data/const_three_soc_<interval>/models/`.
 
----
 
 ### 4. Automated Sweep Orchestrator (`sweep_const_discharge_three.py`)
 
 * **Subprocess Isolation:** Automates sweeps across the four SOC operating windows (`1.0–0.7`, `0.8–0.5`, `0.6–0.3`, `0.4–0.1`) using a non-interactive backend (`MPLBACKEND="Agg"`) to prevent memory leaks and UI thread blocking.
 * **Metrics Compilation:** Collects RF/XGB validation accuracies, active bin counts, and top-weighted feature columns across all slices, appending summary rows into `continuous_discharge_soc_sweep_results.csv`.
+
+---
+
+##Experimental Observations: Predefined C-rates Protocol 
+* **Discharge Behavior:** LFP preserves its characteristic flat open-circuit voltage plateau near $3.2\text{--}3.3\text{ V}$, contrasted against NMC's continuous downward slope throughout discharge. With discrete C-rates ($0.2\text{C}$, $0.5\text{C}$, and $1.0\text{C}$), polarization shifts appear as three distinct, parallel voltage offsets for each unique cell state rather than a continuous scatter band.
+* **$\mathrm{d}V/\mathrm{d}Q$ Signatures:** LFP derivatives cluster near zero across the plateau window ($3.2\text{ V} \le V \le 3.4\text{ V}$), whereas NMC retains steep negative differential values. The discrete kinetic steps eliminate random intra-bin variance, producing sharper, more separable distribution modes across active voltage bins.
+
+## Results (SOH 50-85%, colsample_bytree=0.8)
+
+| SOC Interval | Top Performer | RF Accuracy | XGB Accuracy | Surviving Bins | Valid Samples (Train / Test) | Runtime |
+|---|---|---|---|---|---|---|
+| **0.7–1.0** | Random Forest / XGBoost | **100.00%** | **100.00%** | 7 bins | 389 / 97 | 3.5 min |
+| **0.5–0.8** | Random Forest / XGBoost | **100.00%** | **100.00%** | 7 bins | 389 / 97 | 3.6 min |
+| **0.3–0.6** | Random Forest | **94.85%** | – | 7 bins | 388 / 97 | 3.6 min |
+| **0.1–0.4** | Random Forest | **98.97%** | 94.85% | 7 bins | 388 / 97 | 3.6 min |
+
+A full simulation sweep covering all four SOC intervals took approximately 14.3 minutes to complete. During the simulations, exactly 15 out of 504 solve attempts consistently failed in each batch execution. Unlike experiment 06 where failures stemmed from parameter setup rejections, these failures were caused by immediate solver termination: `Experiment is infeasible: 'event: Minimum voltage [V]' was triggered during 'Discharge at ... A until 1.8 V'. The returned solution only contains up to step 1 of cycle 1.` This happens because specific NMC configurations combine low initial SOC ($0.10\text{--}0.20$), severe degradation (SOH down to $0.50$), and near-freezing ambient temperatures ($1.3^\circ\text{C}\text{--}5.7^\circ\text{C}$). Under these extreme conditions, the initial ohmic drop ($IR$) at $t=0^+$ instantly depresses terminal voltage below the $1.8\text{ V}$ boundary at step 1. Because these aborted runs contain fewer than 15 time steps, they are automatically dropped during feature extraction, ensuring models are trained exclusively on complete, physically valid discharge curves.
+
+Compared to the randomized C-rate sweep in experiment 06, fixing the discharge rates to deterministic levels ($0.2\text{C}$, $0.5\text{C}$, $1.0\text{C}$) produced higher and more resilient classification metrics. Rather than having models struggle with randomized operational currents smeared across cell degradation states, testing identical cells deterministically across three discrete loads allows the tree-based ensembles to resolve kinetic polarization offsets cleanly.
+
+Below, the best-performing upper interval is compared against the deep-discharge interval.
+
+### High SOC (0.5–0.8)
+
+In the upper-middle operating region, the two chemistries exhibit completely distinct voltage gradients, resulting in flawless classification (100.00% across both Random Forest and XGBoost).
+
+
