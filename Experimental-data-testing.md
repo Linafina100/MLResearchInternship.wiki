@@ -4,53 +4,28 @@ To determine the real-world applicability of the simulation-trained workflow, th
 
 ## Test 1 (LINA)
 
-### Retrieving data
-Due to the lack of large datasets containing both LFP and NMC batteries, two independent datasets were combined to better represent a real world scenario. The LFP data were obtained from a study published in 2024 (Pérez Vega-Leal, A., Perales Esteve, M. Á., & Martínez Heredia, J. M., Experimental dataset of charge and discharge tests of a LiFePO4 rechargeable battery). The dataset contains measurements from a single real LFP cell (LiFePO4 32700, 6000 mAh) over 579 discharge cycles. Each cycle consists of a rest period, a 6 A discharge to a 2.5 V cutoff, and a second rest period, with approximately 1 Hz sampling.
-
-This dataset was combined with data from Zhu et al. (Nature Communications, 2022), which contains measurements from three real NMC cells tested at different temperatures (CY25-05_1 #1, CY35-05_1-#1, and CY45-05_1-#1), with a total of 1,782 discharge cycles
+### Retrieving data: 
+Due to the lack of large datasets containing both LFP and NMC batteries, two independent datasets were combined to evaluate the model on real battery data. The LFP data were obtained from a study published in 2024 (Pérez Vega-Leal, A., Perales Esteve, M. Á., &amp; Martínez Heredia, J. M., <em>Experimental dataset of charge and discharge tests of a LiFePO4 rechargeable battery</em>). The dataset contains measurements from a single real LFP cell (LiFePO4 32700, 6000 mAh) over 579 discharge cycles. Each cycle consists of a rest period, a 6 A discharge to a 2.5 V cutoff, and a second rest period, with approximately 1 Hz sampling.</p><p>This dataset was combined with data from Zhu et al. (<em>Nature Communications</em>, 2022), which contains measurements from three real NMC cells tested at different temperatures (CY25-05_1 #1, CY35-05_1-#1, and CY45-05_1-#1), with a total of 1,782 discharge cycles.
 
 ### Feature Engineering
-The scripts `parse_real_lfp.py` and `parse_real_nmc.py` reshape the two datasets into the (`Time [s]`, `Voltage [V]`, `Capacity [A.h]`, `Chemistry`, `Variation_ID`) format expected by `experiments/03_continuous_discharge_soc_sweep/feature_engineering_continuous.py`. For the LFP data, capacity was calculated by integrating the discharge current, while for the NMC data it was taken directly from the per cycle `Q discharge/mA.h` column, which was confirmed to reset to 0 at the start of each cycle. The `ml_pipeline.py` script was left unchanged and applied a standard train/test split to the combined dataset. After feature extraction, 2,359 real battery cycles remained: 577 LFP and 1,782 NMC.
+The scripts <code inline="">parse_real_lfp.py</code> and <code inline="">parse_real_nmc.py</code> reshape the two datasets into the (<code inline="">Time [s]</code>, <code inline="">Voltage [V]</code>, <code inline="">Capacity [A.h]</code>, <code inline="">Chemistry</code>, <code inline="">Variation_ID</code>) format expected by <code inline="">experiments/03_continuous_discharge_soc_sweep/feature_engineering_continuous.py</code>. For the LFP data, capacity was calculated by integrating the discharge current, while for the NMC data it was taken directly from the per cycle <code inline="">Q discharge/mA.h</code> column, which was confirmed to reset to 0 at the start of each cycle.
+
+#### Original real data test
+The original version of this experiment combined the two real datasets and used a standard train/test split. This resulted in 100% accuracy for both Random Forest and XGBoost. However, this test was not suitable for evaluating generalization because cycles from the same physical cells could appear in both the training and test sets.</p><p>A control test was therefore performed by relabeling the three NMC cells according to their device identity (CY25, CY35, and CY45) instead of their chemistry. The same pipeline again achieved 100% accuracy when distinguishing between the three NMC cells.</p><p>This showed that the model could distinguish between physical devices, even when they had the same chemistry. The perfect LFP vs. NMC accuracy could therefore not be interpreted as reliable chemistry classification.</p><p>Because the original script did not perform the intended sim to real evaluation, these results are discarded and are not used as evidence for model performance.
+
+####Corrected sim to real evaluation
+The corrected experiment instead evaluates whether a model trained on simulated data can classify real battery data.</p><p>The four simulated datasets from experiment 03 were combined to cover a wider voltage range. The synthetic and real data were then combined before feature extraction so that both datasets used exactly the same feature columns. After feature extraction, the data were separated again.</p><p>The model was trained on <strong>100% of the synthetic data</strong> and tested on <strong>100% of the real data</strong>. No real data was used during training.</p><p>The final dataset contained:</p><ul><li><p><strong>Training:</strong> 996 synthetic LFP and 943 synthetic NMC batteries</p></li><li><p><strong>Testing:</strong> 577 real LFP and 1,782 real NMC cycles</p></li><li><p><strong>Features:</strong> 10 voltage bins from <code inline="">3.4–3.3 V</code> to <code inline="">2.5–2.4 V</code></p></li></ul>
 
 ### Results
+Model | Accuracy
+-- | --
+Random Forest | 24.84%
+XGBoost | 24.84%
 
-| Model | Accuracy |
-|---|---|
-| Random Forest | 100.00% |
-| XGBoost | 100.00% |
-
-Because the perfect accuracy was suspicious and could indicate that the model was simply distinguishing between the different test devices rather than the battery chemistries, an additional test was performed. The three NMC cells were relabeled according to their device identity (CY25, CY35, and CY45) instead of their chemistry. The same feature extraction and training pipeline was then run without any other changes.
-
-| Task | Accuracy |
-|---|---|
-| LFP vs. NMC (chemistry) | 100.00% |
-| NMC cell A vs. B vs. C (same chemistry, different physical devices) | **100.00%** |
-
-The pipeline distinguished between the three NMC cells with the same accuracy as when distinguishing between LFP and NMC. This suggests that the model is not learning battery chemistry alone, but is instead picking up features that distinguish the individual test devices. Since chemistry is confounded with device identity in this dataset, the perfect classification accuracy cannot be interpreted as evidence of reliable chemistry classification.
-
-### Why the confounding is so severe
-
-There are several reasons why the results could be affected by the differences between the test devices rather than by battery chemistry.
-
-* **Small and unbalanced dataset:** The dataset contains only one physical LFP cell and three physical NMC cells. All LFP measurements therefore come from the same cell and the same testing setup. Since there is no second LFP cell, it is impossible to tell whether the model has learned features that are specific to LFP chemistry or simply features specific to that one cell.
-
-* **Train/test split does not separate devices:** The split prevents the same cycle from appearing in both the training and test sets, but cycles from the same physical cell can still appear in both. Since each cell has many cycles, the model can learn characteristics that are specific to each device.
-
-* **Different measurement setups:** The LFP and NMC data were collected using different equipment and protocols. The LFP data were sampled at 1 Hz using a fixed 6 A discharge and 2.5 V cutoff, while the NMC data used a different sampling method and were tested at 25, 35, and 45°C. These differences can create patterns that allow the model to separate the datasets without actually learning battery chemistry.
-
-The NMC control test supports this explanation, since the model was able to distinguish between the three NMC cells even though they all have the same chemistry.
+<p>The real test set contains 24.5% LFP and 75.5% NMC. Both models therefore performed almost exactly like a model that always predicts LFP.</p><p>The classification results showed that:</p><ul><li><p><strong>LFP recall:</strong> 100%</p></li><li><p><strong>NMC recall:</strong> 1%</p></li></ul><p>This means that almost all real NMC cycles were classified as LFP.
 
 ### Conclusion
-
-This experiment does not provide evidence that the voltage bin dV/dQ approach can reliably classify real LFP and NMC cells. The results instead can be driven by differences between the test setups, such as equipment, protocols, or sampling methods.
-
-A stronger evaluation would require:
-
-1. **Multiple physical cells per chemistry**, rather than one LFP cell and three NMC cells.
-2. **The same lab, equipment, and test protocol** for both chemistries, with chemistry as the main difference.
-3. **Splitting the data by physical cell**, so that all cycles from one cell are kept entirely in either the training or test set. This prevents the model from learning device specific patterns.
-
-Until data meeting these conditions are available, this real world dataset cannot reliably validate the classification approach.
+The corrected sim to real test shows that the classifier trained on PyBaMM simulated data does <strong>not generalize to the real battery data</strong> with the current approach.</p><p>This is an important difference from the high accuracies obtained on simulated test data. Those results show that the model can distinguish LFP and NMC within the simulated data, but the same learned patterns do not transfer to the real cells.</p><p>The poor real world performance may be caused by differences between the simulated and real batteries, such as the PyBaMM parameter sets, sampling methods, discharge protocols, C rates, or the limited variation included in the simulations.</p><p>The results from the original real data test should therefore be considered invalid for evaluating chemistry classification, since the script was not performing the intended evaluation and the data contained strong device related confounding.</p><p>A useful next step would be to increase the variation in the simulated data, for example by using more NMC parameter sets, a wider range of C rates, and a wider range of SOH values, and then test whether this improves transfer to real battery data.
 
 ## Test 2: CALCE experimental data
 
