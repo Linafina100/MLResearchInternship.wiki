@@ -59,14 +59,97 @@ Some of the differences between the scripts feature_engineering_calce.py and fea
 
 Since the goal of this pipeline is to train the classifier on synthetic data and then evaluate on experimental data, synthetic data must be generated before classification. This is done by running the files simulate_batteries.py and feature_engineering_simulated.py located in experiments/09_calce_data_integration. These files are copies of the original simulate_batteries.py and feature_engineering.py except for one modification in feature engineering. This script does not contain the code block implementing the mutual average coverage rule (explanined in Handling missing data (NaNs)), since this leads to a very low number of features being used for classification decisions. The mutual average coverage rule was added to prevent data leakage for when predicting on training data only. When using experimental test set, this data is completely new to the model. However, to remove NaNs, SimpleImputers are used to replace NaNs with numerical median values (double check with gemini that this is true)
 
-Then, the script ml_pipeline_calce.py can be run. 
+Then, the script ml_pipeline_calce.py can be run. This script trains a classifier to distinguish battery chemistry from engineered discharged features, and then evaluates the model on either a held-out synthetic split or a real experimental test set, if available. 
+
+* The main function run_ml_pipeline accepts both the synthetic feature training set and the optional experimental dataset. The synthetic feature table is loaded and its metadata columns are excluded from feature training. If a real dataset is provided, the features are restricted to the intersection of synthetic and real columns. The feature matrix target vector is built and mathematically impossible values are cleaned up before training. String target labels such as "NMC" and "LFP" are encoded into numerical values that can be trained on. If real data is provided, the sim-to-real evaluation mode is run, where the model is trained on synthetic data and evaluated on experimental data. SimpleImputer() fills missing values with the median and StandardScaler() standardizes the feature values so that classifiers like XGBoost and tree-based models behave more consistently. The pipeline compares two classifiers, random forest and XGBoost. The classification accuracy is calculated for both models and the best model is kept. The script also contains a section where a pre trained model can be used and fine-tuned (transfer learning), but is not used in this particular case. A classification report including precision, recall, F1-score and support is printed for each chemistry class. Artifacts are saved and a confusion matrix and a feature importance graph is plotted. 
 
 
 ### Results
-from build_calce_dataset.py : 4 experimental batteries
-from feature engi (?)
-- ml pipeline clace output graph after commenting out nan block
-- accuracy before and after commenting out nan block
+In short: 
+* build_calce_dataset.py builds a merged dataset consisting of 4 experimental batteries from 171 153 rows of data. 
 
-### Limitaitons
-- only 4 batteries experimetna datapoints. too little to draw larger conclusions 
+* feature_engineering_calce.py uses data from 4 experimental batteries to produce approximately 23 voltage bin columns. No plots of dV/dQ are produced this far. 
+
+* ml_pipeline_calce.py produces this plot
+
+<img width="2100" height="750" alt="image" src="https://github.com/user-attachments/assets/0038876a-3759-4fae-90f1-872e723ed3df" />
+
+=============================================
+MODEL PERFORMANCE COMPARISON
+=============================================
+Random Forest            : Accuracy = 100.00%
+XGBoost                  : Accuracy = 100.00%
+=============================================
+Detailed Classification Report (Random Forest):
+              precision    recall  f1-score   support
+
+         LFP       1.00      1.00      1.00         2
+         NMC       1.00      1.00      1.00         2
+
+    accuracy                           1.00         4
+   macro avg       1.00      1.00      1.00         4
+weighted avg       1.00      1.00      1.00         4
+
+### Conclusion
+This part of the pipeline has produced a framework in which experimental data can be used for validation of simulated data pipeline. However, the amount of experimental data is too little. In this case, only 4 experimental batteries were tested. Even though the accuracy is perfect (100%), this result needs to be 
+
+## Test 2: CALCE experimental data
+
+### Retrieving data
+To test the simulated training data pipeline on experimental data, the folder `experimental/09_calce_data_integration` was created. Experimental data was downloaded from the [CALCE Battery Data repository](https://calce.umd.edu/battery-data). Specifically, INR 18650-20R data for cell chemistry LiNiMnCo/Graphite (Samples 1 and 2 at 25°C) and A123 battery data (low-current OCV file at 25°C) for cell chemistry LiFePO4 were downloaded. 
+
+### Pipeline workflow
+
+#### 1. Build merged experimental dataset (`build_calce_dataset.py`)
+The main purpose of this script is to turn raw CALCE experimental battery data into a single, standardized dataset that can be used in a machine learning pipeline. The script consists of two main stages: first, processing each raw CALCE file individually, and second, merging all processed files into one unified `.csv` file. 
+
+* The function `parse_calce_discharge_file` handles one battery file at a time. Varying column names are mapped to project-standard names, making the output compatible with the feature engineering pipeline, and units are standardized. Discharge segments are filtered out based on current or voltage trends. Capacity and SOH are computed if not already known (SOH values are also clamped to an interval of $[0.5, 1.0]$). Metadata columns are also normalized. 
+* The function `merge_calce_dataset` collects all CALCE files into a merged dataset. The script uses file names as a proxy for battery type to add a label to the raw data. The folder is searched recursively for files matching the filename pattern, valid file types are filtered, and `parse_calce_discharge_file` is called for each match. All traces are concatenated into one large table, and the final output is saved as a `.csv` file. 
+
+#### 2. Feature engineering (`feature_engineering_calce.py`)
+The file `feature_engineering_calce.py`, based on the workflow of `feature_engineering_const_random.py`, turns raw time-series data into a single feature table. The feature table has one row per battery and uses voltage-binned $dV/dQ$ features. 
+
+* The main function `create_features_by_voltage_bins` uses the CALCE dataset as input to create the voltage-binned features. A unique `Battery_ID` is created from each battery trace, and voltage bin boundaries are defined. The script creates bins from 1.8 V to 4.3 V in increments of 0.1 V, resulting in bin names such as `dV_dQ_V_2.0_1.9`. 
+* The script loops over each battery, ensuring discharges are processed in chronological order and missing capacities are replaced. Voltage and capacity differences are computed to form $dV/dQ$ ratios, non-feature metadata is collected, and values are binned by voltage. For each voltage bin, all $dV/dQ$ entries are averaged into scalar values suitable for machine learning input. Voltage bins with no data across any batteries are removed to shrink the feature table before saving the output to a `.csv` file. 
+
+Some of the key differences between `feature_engineering_calce.py` and `feature_engineering_const_random.py` are:
+* **Noise filtering and smoothing:** The script for experimental data calculates voltage and capacity differences directly, whereas the script for synthetic data implements a Savitzky-Golay filter to smooth out simulation noise while preserving main peaks and slopes before calculating derivatives. This prevents division-by-zero or numerical explosion errors. 
+* **Battery ID assignment:** For experimental data, the `Battery_ID` is assigned directly from the `Variation_ID` column. For synthetic data, a unique numeric battery ID is generated by grouping across multiple simulation parameters (chemistry, size multiplier, SOH, etc.).
+
+#### 3. ML pipeline (`ml_pipeline_calce.py`)
+Since the goal of this pipeline is to train the classifier on synthetic data and evaluate it on experimental data, synthetic data must be generated first. This is done by running `simulate_batteries.py` and `feature_engineering_simulated.py` located in `experiments/09_calce_data_integration`. These files are copies of the original generation scripts except for one modification in feature engineering: this version disables the chemistry coverage rule (see *Handling missing data (NaNs)*), as that filter would otherwise aggressively drop high-voltage features needed for classification. 
+
+To handle missing values on the experimental test set (which is entirely new to the model), `SimpleImputer(strategy="median")` replaces any remaining `NaN`s with numerical median values. 
+
+The script `ml_pipeline_calce.py` trains a classifier to distinguish battery chemistry from engineered discharge features and evaluates it against the real experimental test set:
+* The main function `run_ml_pipeline` accepts both the synthetic feature training set and the optional experimental dataset. Metadata columns are excluded from training, and feature sets are aligned to the intersection of both columns. Target labels ("NMC" and "LFP") are encoded into numerical values. 
+* `SimpleImputer` fills missing values with the median, and `StandardScaler` standardizes feature values so that models like Random Forest and XGBoost behave consistently. 
+* The pipeline compares Random Forest and XGBoost classifiers, calculates accuracy metrics, prints a classification report (precision, recall, F1-score, and support), and generates artifact outputs including a confusion matrix and feature importance plot.
+
+### Results
+* `build_calce_dataset.py` builds a merged dataset consisting of 4 experimental batteries compiled from 171,153 rows of data. 
+* `feature_engineering_calce.py` uses data from the 4 experimental batteries to produce approximately 23 voltage bin columns. 
+* `ml_pipeline_calce.py` produces the evaluation metrics shown below:
+
+<img width="2100" height="750" alt="image" src="https://github.com/user-attachments/assets/0038876a-3759-4fae-90f1-872e723ed3df" />
+
+```text
+=============================================
+MODEL PERFORMANCE COMPARISON
+=============================================
+Random Forest             : Accuracy = 100.00%
+XGBoost                   : Accuracy = 100.00%
+=============================================
+Detailed Classification Report (Random Forest):
+              precision    recall  f1-score   support
+
+         LFP       1.00      1.00      1.00         2
+         NMC       1.00      1.00      1.00         2
+
+    accuracy                           1.00         4
+   macro avg       1.00      1.00      1.00         4
+weighted avg       1.00      1.00      1.00         4
+
+
+
+This part of the project successfully established a functional Sim-to-Real framework where experimental data can be used to validate models trained entirely on synthetic simulation data. While the initial evaluation yielded a 100% accuracy score, this test set was limited to 4 experimental battery cells. Moving forward, this validation pipeline needs to be expanded to a larger, more diverse collection of experimental batteries and aging states to ensure robust real-world generalization across varying operating conditions.
