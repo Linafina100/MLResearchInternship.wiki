@@ -150,6 +150,6 @@ Detailed Classification Report (Random Forest):
    macro avg       1.00      1.00      1.00         4
 weighted avg       1.00      1.00      1.00         4
 
-
+```text
 
 This part of the project successfully established a functional Sim-to-Real framework where experimental data can be used to validate models trained entirely on synthetic simulation data. While the initial evaluation yielded a 100% accuracy score, this test set was limited to 4 experimental battery cells. Moving forward, this validation pipeline needs to be expanded to a larger, more diverse collection of experimental batteries and aging states to ensure robust real-world generalization across varying operating conditions.
