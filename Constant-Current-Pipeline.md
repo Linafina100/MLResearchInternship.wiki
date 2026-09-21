@@ -146,6 +146,10 @@ Following initial experiments with continuous uniform C-rate sampling ($0.2\text
 
 This protocol isolates operational load variance from electrochemical aging kinetics, verifying whether deterministic polarization steps enhance or hinder classifier separation across partial SOC regimes.
 
+### 0. Automated Sweep Orchestrator (`sweep_const_discharge_three.py`)
+
+* **Subprocess Isolation:** Automates sweeps across the four SOC operating windows (`1.0–0.7`, `0.8–0.5`, `0.6–0.3`, `0.4–0.1`) using a non-interactive backend (`MPLBACKEND="Agg"`) to prevent memory leaks and UI thread blocking.
+* **Metrics Compilation:** Collects RF/XGB validation accuracies, active bin counts, and top-weighted feature columns across all slices, appending summary rows into `continuous_discharge_soc_sweep_results.csv`.
 
 ### 1. Simulation (`simulate_batteries_const_three.py`)
 
@@ -173,14 +177,11 @@ The primary architectural update replaces the pseudo-random C-rate sampler with 
 * **Artifact Storage:** Persists trained model files (`.joblib`), encoders, scalers, and diagnostic figures (confusion matrix and feature importance rankings) to `data/const_three_soc_<interval>/models/`.
 
 
-### 4. Automated Sweep Orchestrator (`sweep_const_discharge_three.py`)
 
-* **Subprocess Isolation:** Automates sweeps across the four SOC operating windows (`1.0–0.7`, `0.8–0.5`, `0.6–0.3`, `0.4–0.1`) using a non-interactive backend (`MPLBACKEND="Agg"`) to prevent memory leaks and UI thread blocking.
-* **Metrics Compilation:** Collects RF/XGB validation accuracies, active bin counts, and top-weighted feature columns across all slices, appending summary rows into `continuous_discharge_soc_sweep_results.csv`.
 
 ---
 
-##Experimental Observations: Predefined C-rates Protocol 
+## Experimental Observations: Predefined C-rates Protocol 
 * **Discharge Behavior:** LFP preserves its characteristic flat open-circuit voltage plateau near $3.2\text{--}3.3\text{ V}$, contrasted against NMC's continuous downward slope throughout discharge. With discrete C-rates ($0.2\text{C}$, $0.5\text{C}$, and $1.0\text{C}$), polarization shifts appear as three distinct, parallel voltage offsets for each unique cell state rather than a continuous scatter band.
 * **$\mathrm{d}V/\mathrm{d}Q$ Signatures:** LFP derivatives cluster near zero across the plateau window ($3.2\text{ V} \le V \le 3.4\text{ V}$), whereas NMC retains steep negative differential values. The discrete kinetic steps eliminate random intra-bin variance, producing sharper, more separable distribution modes across active voltage bins.
 
@@ -202,15 +203,30 @@ Compared to the randomized C-rate sweep in experiment 06, fixing the discharge r
 
 In the upper-middle operating region, the two chemistries exhibit completely distinct voltage gradients, resulting in flawless classification (100.00% across both Random Forest and XGBoost).
 
-<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/10_constant_current_three/plots/discharge_curves_soc_0.5-0.8.png" alt="Discharge curves, SOC 0.5-0.8" width="600"/>
+
+<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/10_constant_current_three/plots/dvdq_profiles_soc_0.5-0.8.png" alt="dV/dQ profile, SOC 0.5-0.8" width="600"/>
 
 *Figure 5: Mean dV/dQ profiles for LFP and NMC at 0.5-0.8 SOC under predefined C-rates.*
 
+In Figure 5, the *dV/dQ* profile plot demonstrates why classification is mathematically trivial in this regime. LFP sits directly on its core plateau, holding its mean derivative flat at $0\text{ V/Ah}$, while NMC maintains a sustained downward slope.
 
 <img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/10_constant_current_three/plots/ml_eval_plots_soc_0.5-0.8.png" alt="ML evalutaion plot, SOC 0.5-0.8" width="600"/>
 
 *Figure 6: Random Forest evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.5-0.8 SOC interval.*
 
-In Figure 5, the *dV/dQ* profile plot demonstrates why classification is mathematically trivial in this regime. LFP sits directly on its core plateau, holding its mean derivative flat at $0\text{ V/Ah}$, while NMC maintains a sustained downward slope. 
-
+ 
 Because the discrete C-rates avoid blurring the derivative values across intermediate loads, the feature distributions do not overlap. In Figure 6, the confusion matrix shows 0 misclassifications out of 97 holdout test samples (51 LFP and 46 NMC), achieving perfect $1.00$ precision and recall across both classes.
+
+### Low SOC (0.1-0.4)
+
+When discharge curves initiate at deep depletion, the voltage traces cover a narrower window and kinetic polarization pushes terminal voltages closer to the lower cutoffs. However, the models remained remarkably robust, reaching 98.97% accuracy.
+
+<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/10_constant_current_three/plots/dvdq_profiles_soc_0.1-0.4.png" alt="dV/dQ profile, SOC 0.1-0.4" width="600"/>
+
+*Figure 7: Mean dV/dQ profiles for LFP and NMC at 0.1-0.4 SOC under predefined C-rates.*
+
+<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/10_constant_current_three/plots/ml_eval_plots_soc_0.1-0.4.png" alt="ML evalutaion plot, SOC 0.1-0.4" width="600"/>
+
+*Figure 8: Random Forest evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.1-0.4 SOC interval.*
+
+In experiment 06, randomized C-rates degraded accuracy in this low-SOC slice to 90.53%. In contrast, under deterministic C-rates, Random Forest maintained 98.97% accuracy (and XGBoost reached 94.85%). While the raw trajectories in Figure 7 span a limited capacity domain, the categorical separation between $0.2\text{C}$, $0.5\text{C}$, and $1.0\text{C}$ reveals that LFP's rapid plunge toward $1.5\text{ V}$ retains a different curvature than NMC's terminal slope toward $1.8\text{ V}$. As shown in Figure 8, Random Forest correctly identified all 51 LFP test instances and misread only a single NMC battery out of 46 (1 error out of 97 test samples).
