@@ -134,7 +134,11 @@ When batteries arrive heavily discharged, the classification task becomes signif
 
 <img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/06_cont_random_discharge_soc_sweep/plots/ml_eval_plots_soc_0.1-0.4.png" alt="ML evaluation, SOC 0.1-0.4" width="600"/>
 
-*Figure 4: XGBoost evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.1-0.4 SOC interval.*
+*Figure 4: dV/dQ profiles at 0.1-0.4 SOC.*
+
+<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/06_cont_random_discharge_soc_sweep/plots/ml_eval_plots_soc_0.1-0.4.png" alt="ML evaluation, SOC 0.1-0.4" width="600"/>
+
+*Figure 5: XGBoost evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.1-0.4 SOC interval.*
 
 At the lowest and hardest interval the accuracy is just 90.53%. The raw discharge curves cover a much narrower capacity range (SOC 0.1-0.4 is a smaller slice of each battery's discharge), but the same LFP-plateau/NMC-slope shape is still visible. In Figure 3, NMC's mean profile now sits around -28 V/Ah for every bin instead of trending down from near 0, this window only samples the already-steep part of NMC's curve. LFP has picked up a real slope of its own, from -2 to -8 V/Ah. However, the high variance among individual cells causes their statistical distributions to overlap to a higher extent, which shows up as the most classifier errors of the sweep: XGBoost misread 4 LFP cells as NMC and 5 NMC cells as LFP (9 of 95 test samples), also its most balanced importance distribution (dV_dQ_V_3.2_3.1 at 37%, five other bins in the 7-18% range).
 
@@ -206,16 +210,16 @@ In the upper-middle operating region, the two chemistries exhibit completely dis
 
 <img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/10_constant_current_three/plots/dvdq_profiles_soc_0.5-0.8.png" alt="dV/dQ profile, SOC 0.5-0.8" width="600"/>
 
-*Figure 5: Mean dV/dQ profiles for LFP and NMC at 0.5-0.8 SOC under predefined C-rates.*
+*Figure 6: Mean dV/dQ profiles for LFP and NMC at 0.5-0.8 SOC under predefined C-rates.*
 
-In Figure 5, the *dV/dQ* profile plot demonstrates why classification is mathematically trivial in this regime. LFP sits directly on its core plateau, holding its mean derivative flat at $0\text{ V/Ah}$, while NMC maintains a sustained downward slope.
+In Figure 6, the *dV/dQ* profile plot demonstrates why classification is mathematically trivial in this regime. LFP sits directly on its core plateau, holding its mean derivative flat at $0\text{ V/Ah}$, while NMC maintains a sustained downward slope.
 
 <img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/10_constant_current_three/plots/ml_eval_plots_soc_0.5-0.8.png" alt="ML evalutaion plot, SOC 0.5-0.8" width="600"/>
 
-*Figure 6: Random Forest evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.5-0.8 SOC interval.*
+*Figure 7: Random Forest evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.5-0.8 SOC interval.*
 
  
-Because the discrete C-rates avoid blurring the derivative values across intermediate loads, the feature distributions do not overlap. In Figure 6, the confusion matrix shows 0 misclassifications out of 97 holdout test samples (51 LFP and 46 NMC), achieving perfect $1.00$ precision and recall across both classes.
+Because the discrete C-rates avoid blurring the derivative values across intermediate loads, the feature distributions do not overlap. In Figure 7, the confusion matrix shows 0 misclassifications out of 97 holdout test samples (51 LFP and 46 NMC), achieving perfect $1.00$ precision and recall across both classes.
 
 ### Low SOC (0.1-0.4)
 
@@ -223,10 +227,10 @@ When discharge curves initiate at deep depletion, the voltage traces cover a nar
 
 <img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/10_constant_current_three/plots/dvdq_profiles_soc_0.1-0.4.png" alt="dV/dQ profile, SOC 0.1-0.4" width="600"/>
 
-*Figure 7: Mean dV/dQ profiles for LFP and NMC at 0.1-0.4 SOC under predefined C-rates.*
+*Figure 8: Mean dV/dQ profiles for LFP and NMC at 0.1-0.4 SOC under predefined C-rates.*
 
 <img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/10_constant_current_three/plots/ml_eval_plots_soc_0.1-0.4.png" alt="ML evalutaion plot, SOC 0.1-0.4" width="600"/>
 
-*Figure 8: Random Forest evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.1-0.4 SOC interval.*
+*Figure 9: Random Forest evaluation panel (Confusion Matrix and Top 10 Feature Importances) for the 0.1-0.4 SOC interval.*
 
-In experiment 06, randomized C-rates degraded accuracy in this low-SOC slice to 90.53%. In contrast, under deterministic C-rates, Random Forest maintained 98.97% accuracy (and XGBoost reached 94.85%). While the raw trajectories in Figure 7 span a limited capacity domain, the categorical separation between $0.2\text{C}$, $0.5\text{C}$, and $1.0\text{C}$ reveals that LFP's rapid plunge toward $1.5\text{ V}$ retains a different curvature than NMC's terminal slope toward $1.8\text{ V}$. As shown in Figure 8, Random Forest correctly identified all 51 LFP test instances and misread only a single NMC battery out of 46 (1 error out of 97 test samples).
+In experiment 06, randomized C-rates degraded accuracy in this low-SOC slice to 90.53%. In contrast, under deterministic C-rates, Random Forest maintained 98.97% accuracy (and XGBoost reached 94.85%). While the raw trajectories in Figure 8 span a limited capacity domain, the categorical separation between $0.2\text{C}$, $0.5\text{C}$, and $1.0\text{C}$ reveals that LFP's rapid plunge toward $1.5\text{ V}$ retains a different curvature than NMC's terminal slope toward $1.8\text{ V}$. As shown in Figure 9, Random Forest correctly identified all 51 LFP test instances and misread only a single NMC battery out of 46 (1 error out of 97 test samples).
