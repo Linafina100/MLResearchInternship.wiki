@@ -132,7 +132,7 @@ When batteries arrive heavily discharged, the classification task becomes signif
 
 *Figure 3: Raw continuous discharge curves at 0.1-0.4 SOC. The physical voltage profiles of the two chemistries begin to overlap significantly at deep discharge depths.*
 
-<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/06_cont_random_discharge_soc_sweep/plots/ml_eval_plots_soc_0.1-0.4.png" alt="ML evaluation, SOC 0.1-0.4" width="600"/>
+<img src="https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/06_cont_random_discharge_soc_sweep/plots/dvdq_profiles_soc_0.1-0.4.png" alt="ML evaluation, SOC 0.1-0.4" width="600"/>
 
 *Figure 4: dV/dQ profiles at 0.1-0.4 SOC.*
 
