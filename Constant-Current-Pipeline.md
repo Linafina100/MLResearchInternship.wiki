@@ -167,11 +167,11 @@ To isolate operational current variation from electrochemical degradation, the c
 
 A full 4-interval sweep completed in approximately 14.3 minutes. In each run, exactly 15 out of 504 solve attempts failed. Unlike the initialization rejections in experiment 06, these failures were caused by immediate solver cutoffs:
 
-```text
+
 Experiment is infeasible: 'event: Minimum voltage [V]' was triggered during 'Discharge at ... A until 1.8 V'.
 The returned solution only contains up to step 1 of cycle 1.
 
-These aborts occurred exclusively on NMC cells combining low initial SOC ($0.10\text{--}0.20$), severe degradation ($\text{SOH} \le 0.59$), and cold ambient temperatures ($1.3^\circ\text{C}\text{--}5.7^\circ\text{C}$). High internal resistance causes instantaneous ohmic drop ($IR$) at $t=0^+$, pushing terminal voltage below the $1.8\text{ V}$ cutoff during step 1. Because these runs logged $<15$ time steps, the feature engineering pipeline excluded them automatically (`len(group) < 15`), training models exclusively on complete, physically valid trajectories.```
+These aborts occurred exclusively on NMC cells combining low initial SOC ($0.10\text{--}0.20$), severe degradation ($\text{SOH} \le 0.59$), and cold ambient temperatures ($1.3^\circ\text{C}\text{--}5.7^\circ\text{C}$). High internal resistance causes instantaneous ohmic drop ($IR$) at $t=0^+$, pushing terminal voltage below the $1.8\text{ V}$ cutoff during step 1. Because these runs logged $<15$ time steps, the feature engineering pipeline excluded them automatically (`len(group) < 15`), training models exclusively on complete, physically valid trajectories.
 
 ### High SOC (0.5–0.8)
 
