@@ -51,14 +51,16 @@ Testing is organized into a slow initial stabilization phase followed by continu
 
 
 
-Phase 1: Formation (Cycles 1–3)                     Phase 2: Long-Term Aging (Cycles 4–1000)
-   4.2 V -------------------------.                     4.2 V ----------.     .----------.
-                                 \                                     \   /          \   /
-                                  \                                     \ /            \ /
-   2.5 V                           '-------...          2.5 V            '              '
-         |<- CC: +0.1 mA/cm² ->|                               |<- CC: +1.0 mA/cm² ->|
-                               |<- CC: -0.1 mA/cm² ->|                               |<- CC: -1.0 mA/cm² ->|
-         |<---------------- ~71 Hours -------------->|         |<-------- ~1.5 to 2.0 h / cycle --------->|
+```text
+                 Phase 1: Formation (Cycles 1–3)                     Phase 2: Long-Term Aging (Cycles 4–1000)
+       4.2 V -------------------------.                     4.2 V ----------.     .----------.
+                                     \                                     \   /          \   /
+                                      \                                     \ /            \ /
+       2.5 V                           '-------...          2.5 V            '              '
+             |<- CC: +0.1 mA/cm² ->|                               |<- CC: +1.0 mA/cm² ->|
+                                   |<- CC: -0.1 mA/cm² ->|                               |<- CC: -1.0 mA/cm² ->|
+             |<---------------- ~71 Hours -------------->|         |<-------- ~1.5 to 2.0 h / cycle --------->|
+```
 
 
 ### Phase 1: Formation Cycling (Cycles 1 to 3)
