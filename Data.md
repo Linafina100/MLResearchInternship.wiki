@@ -1,3 +1,4 @@
+
 # EMPA: Aurora Robotic Platform
 
 ## References & Data Availability
@@ -26,25 +27,7 @@
 
 ---
 
-## 2. Robotic Experimental Platform (Aurora)
-
-The Aurora platform integrates three continuous, automated experimental workflows inside an inert argon glovebox (MBraun) using a modified 4-axis Chemspeed SwingXL robotic deck:
-
-1. **Automated Electrolyte Formulation:**
-   * Gravimetric and volumetric mixing of stock concentrate solutions into custom solvent-to-salt and additive ratios.
-   * Validated against offline 400 MHz Nuclear Magnetic Resonance (NMR) and oscillating U-tube densitometry.
-2. **Automated Coin Cell Assembly:**
-   * High-precision disc picking using interchangeable pneumatic tools.
-   * Inline gravimetric mass recording of every individual positive and negative electrode on an analytical balance prior to assembly.
-   * Algorithmic capacity balancing (automated n:p ratio matching).
-   * Automated component stacking, electrolyte dispensing ($100\ \mu\text{L}$), and final hydraulic crimping at $6.2\text{ kN}$ across parallel dies.
-   * In-situ optical computer vision monitoring to quantify component placement and disc eccentricity/misalignment.
-3. **Automated Cell Cycling & Testing:**
-   * Transfer to multi-channel potentiostats housed inside thermally controlled Binder climate chambers maintained strictly at $25^\circ\text{C}$.
-
----
-
-## 3. Electrochemical Cycling Protocol
+## 2. Electrochemical Cycling Protocol
 
 Testing is organized into a slow initial stabilization phase followed by continuous high-rate cycling[cite: 1]. Applied currents are normalized to the nominal geometric area of the positive electrode ($1.54\text{ cm}^2$).
 
@@ -84,20 +67,7 @@ Testing is organized into a slow initial stabilization phase followed by continu
 
 ---
 
-## 4. Hardware Control & Software Architecture
-
-* **Cycling Hardware:**
-  * 256 channels BioLogic MPG-2 potentiostat/galvanostat with Electrochemical Impedance Spectroscopy (EIS) capability.
-  * 1,280 channels Neware WHW 200 L high-throughput battery cyclers.
-* **Execution & Dispatch (`tomato`):** An open-source scheduler application that loads protocol JSON definitions and issues operational commands directly to cycler channels.
-* **Data Parsing (`yadg`):** *Yet Another Data Grabber* extracts, harmonizes, and structures raw machine data files into unified tabular formats.
-* **Workflow Automation & Provenance (`AiiDA` & `openBIS`):**
-  * **AiiDA:** Serves as the high-level orchestration engine, automating job submission, processing execution graphs, and tracking data provenance.
-  * **openBIS:** Acts as the decentralized laboratory database and repository for raw files and execution logs.
-
----
-
-## 5. Output Data Streams & Ontological Standards
+## 3. Output Data Streams & Ontological Standards
 
 Experiments output synchronized time-series cycling data mapped directly to physical assembly metadata, adhering to FAIR (Findable, Accessible, Interoperable, and Reusable) data standards:
 
@@ -121,10 +91,69 @@ Experiments output synchronized time-series cycling data mapped directly to phys
 
 ---
 
-## 6. Part in the project 
+## 4. Dataset application
 
 ### Real-to-sim
-Initilly this data is used as test data in a model trained on simulated data ('22_empa_rocrate_sim_to_real' and '23_empa_soc_sweep'). 
+Initilly this data is used as test data in a model trained on simulated data ('experiment\22_empa_rocrate_sim_to_real' and 'experiment\23_empa_soc_sweep'). 
 
 ### Future application 
 The data will potenitally be used as training data. 
+
+---
+
+# CALCE
+## References and availability
+[CALCE Battery Research Group Data](https://calce.umd.edu/battery-data)
+
+---
+
+## 1. Selected Datasets & Chemistries
+* **Testing Temperature:** 25 °C
+
+| Cell Model | Form Factor | Chemistry | Selected Files / Samples | Testing Condition |
+| :--- | :--- | :--- | :--- | :--- |
+| **Samsung INR 18650-20R** | Cylindrical 18650 | LiNiMnCo / Graphite (NMC) | Sample 1, Sample 2 | Continuous cycling at 25 °C |
+| **A123 Systems** | Cylindrical 18650 / 26650 | LiFePO<sub>4</sub> (LFP) | Low-current OCV file | Low-current pseudo-OCV at 25 °C |
+
+## 2. Dataset Application & Preprocessing
+* **Cross-Chemistry Validation:** Provides standard commercial form-factor baselines for both NMC and LFP chemistries to complement the R2032 laboratory coin-cell data from Aurora.
+* **Low-Current OCV Reference:** The A123 low-current dataset provides near-equilibrium open-circuit voltage curves, suitable for thermodynamic reference modeling, state-of-charge (SoC) calibration, and pseudo-OCV feature extraction.
+* **Pipeline Alignment:** Raw time-series channels (time, voltage, current, charge/discharge capacity) are extracted from CALCE data files and mapped to the standardized project schema to match Aurora's Battery Data Format (BDF) pipeline.
+
+---
+# Combined dataset
+
+Due to the lack of large datasets containing both LFP and NMC batteries, two independent datasets were combined to evaluate the model on real battery data. 
+
+## 1. Single-Cell LFP Degradation Dataset (Pérez Vega-Leal et al., 2024)
+* **Reference:** Pérez Vega-Leal, A., Perales Esteve, M. Á., & Martínez Heredia, J. M. (2024). *Experimental dataset of charge and discharge tests of a LiFePO4 rechargeable battery*. [Data in Brief, 54, 110411](https://doi.org/10.1016/j.dib.2024.110411)
+* **Cell Architecture:** Single real cylindrical commercial cell (LiFePO<sub>4</sub> 32700 format, nominal capacity $6000\text{ mAh}$).
+* **Cycling Scope:** 579 complete discharge cycles.
+* **Test Protocol:**
+  * Initial rest period.
+  * Constant-current discharge at $6\text{ A}$ (1C rate) down to a $2.5\text{ V}$ cutoff.
+  * Secondary relaxation/rest period.
+  * Temporal resolution: approximately $1\text{ Hz}$ continuous sampling.
+* **Role in Pipeline:** Serves as a high-capacity, high-resolution single-cell reference for LFP degradation trajectory tracking and rest-relaxation dynamic analysis.
+
+---
+
+## 2. Multi-Temperature NMC Degradation Dataset (Zhu et al., 2022)
+* **Reference:** Zhu, J. et al. (2022). *Fast-charging and degradation of lithium-ion batteries across temperatures*. [Nature Communications, 13, 2800](https://doi.org/10.1038/s41467-022-29837-w)
+* **Cell Architecture:** Real commercial pouch/cylindrical NMC cells.
+* **Evaluated Samples:** Three distinct cells tested across different thermal environments:
+  * `CY25-05_1 #1` (tested at 25 °C)
+  * `CY35-05_1-#1` (tested at 35 °C)
+  * `CY45-05_1-#1` (tested at 45 °C)
+* **Cycling Scope:** 1,782 total discharge cycles across the three specimens.
+* **Role in Pipeline:** Provides thermal-stress aging profiles to evaluate chemistry classification robustness and model generalization across varying operational temperatures (25 °C, 35 °C, and 45 °C).
+
+---
+
+## Dataset Summary Comparison
+
+| Dataset Source | Chemistry | Cell Format | Nominal Capacity | Cycles Included | Key Operational Conditions |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Pérez Vega-Leal et al. (2024)** | LiFePO<sub>4</sub> (LFP) | Cylindrical 32700 | 6000 mAh | 579 cycles | 6 A discharge to 2.5 V, ~1 Hz sampling, rest periods |
+| **Zhu et al. (2022)** | NMC | Commercial cell | Varied | 1,782 cycles (3 cells) | Multi-temperature aging (25 °C, 35 °C, 45 °C) |
+---
