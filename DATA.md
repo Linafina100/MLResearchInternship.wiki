@@ -17,10 +17,9 @@
   * Separator: 16 mm diameter disc (Whatman GF/D glass fiber or Celgard 2500 polypropylene).
   * Spacer & Spring: 1.0 mm stainless steel spacer and conical spring.
 * **Evaluated Chemistries:**
-  * **NMC622 || Graphite:** $\text{LiNi}_{0.60}\text{Mn}_{0.20}\text{Co}_{0.20}\text{O}_2$ cathode ($1.0\text{ mAh cm}^{-2}$ nominal) with graphite anode ($1.2\text{ mAh cm}^{-2}$ nominal).
-  * **NMC811 || Graphite:** $\text{LiNi}_{0.83}\text{Mn}_{0.10}\text{Co}_{0.07}\text{O}_2$ cathode ($1.0\text{ mAh cm}^{-2}$ nominal) with graphite anode.
-  * **LFP || Graphite:** $\text{LiFePO}_4$ cathode ($1.0\text{ mAh cm}^{-2}$ nominal) with graphite anode.
-* **Standard Electrolyte Formulation:**
+  * **NMC622 || Graphite:** LiNi<sub>0.60</sub>Mn<sub>0.20</sub>Co<sub>0.20</sub>O<sub>2</sub> cathode (1.0 mAh cm⁻² nominal) with graphite anode (1.2 mAh cm⁻² nominal)[cite: 1].
+  * **NMC811 || Graphite:** LiNi<sub>0.83</sub>Mn<sub>0.10</sub>Co<sub>0.07</sub>O<sub>2</sub> cathode (1.0 mAh cm⁻² nominal) with graphite anode (1.2 mAh cm⁻² nominal)[cite: 1].
+  * **LFP || Graphite:** LiFePO<sub>4</sub> cathode (1.0 mAh cm⁻² nominal) with graphite anode (1.2 mAh cm⁻² nominal)[cite: 1].* **Standard Electrolyte Formulation:**
   * $1.0\text{ M LiPF}_6$ dissolved in ethylene carbonate (EC) and ethyl methyl carbonate (EMC) in a 3:7 volume ratio.
   * 2.0 mol% fluoroethylene carbonate (FEC) film-forming additive.
   * Dispensed volume: $100\ \mu\text{L}$ per coin cell.
