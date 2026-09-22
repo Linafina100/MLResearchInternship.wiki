@@ -1,4 +1,4 @@
-#EMPA: Aurora Robotic Platform
+# EMPA: Aurora Robotic Platform
 
 ## References & Data Availability
 
