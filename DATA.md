@@ -49,7 +49,7 @@ The Aurora platform integrates three continuous, automated experimental workflow
 
 Testing is organized into a slow initial stabilization phase followed by continuous high-rate cycling[cite: 1]. Applied currents are normalized to the nominal geometric area of the positive electrode ($1.54\text{ cm}^2$).
 
-text```
+
 
 Phase 1: Formation (Cycles 1–3)                     Phase 2: Long-Term Aging (Cycles 4–1000)
    4.2 V -------------------------.                     4.2 V ----------.     .----------.
@@ -59,7 +59,7 @@ Phase 1: Formation (Cycles 1–3)                     Phase 2: Long-Term Aging (
          |<- CC: +0.1 mA/cm² ->|                               |<- CC: +1.0 mA/cm² ->|
                                |<- CC: -0.1 mA/cm² ->|                               |<- CC: -1.0 mA/cm² ->|
          |<---------------- ~71 Hours -------------->|         |<-------- ~1.5 to 2.0 h / cycle --------->|
-```
+
 
 ### Phase 1: Formation Cycling (Cycles 1 to 3)
 * **Target Objective:** Facilitate homogeneous electrolyte wetting throughout the porous electrode matrices and build an initial passivating solid electrolyte interphase (SEI) on the graphite negative electrode.
