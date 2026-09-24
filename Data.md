@@ -1,4 +1,85 @@
 
+---
+
+# Center for advanced life cycle engineering (CALCE), University of Maryland
+## References
+[CALCE Battery Research Group Data](https://calce.umd.edu/battery-data)
+
+---
+
+## 1. Selected Datasets & Chemistries
+* **Testing Temperature:** 25 °C
+
+| Cell Model | Form Factor | Chemistry | Selected Files / Samples | Temperature |
+| :--- | :--- | :--- | :--- | :--- |
+| **Samsung INR 18650-20R battery** | Cylindrical 18650 | LiNiMnCo / Graphite (NMC) | Low-current OCV (Sample 1 and Sample 2) | 25 °C |
+| **A123 battery ** | Cylindrical 18650 / 26650 | LiFePO<sub>4</sub> (LFP) | Low-current OCV | 25°C |
+
+
+## 2. Test description
+### Samsung INR 18650-20R battery (NMC)
+The idea of this test was to estimate state of charge (SOC) based on open circuit voltage (OCV) data. Both low-current OCV and incremental-current OCV test were executed and compared in terms of accuracy, convergence time and robustness. However, this project only used the data from low-current OCV testing since the previously build synthetic based pipeline focused on continuous discharge data. 
+
+The low-current OCV test applied a low current to charge and discharge the battery at 25°C. This was done in five steps: 
+* The battery was charged to its upper cut-off voltage value of 4.2 V at constant current of 1C-rate
+* Secondly, it was charged at constant voltage until its current was reduced to 0.01C
+* Then, it was discharged at constant rate of C/20 until voltage dropped to 2.5 V
+* Finally, it was fully charged at constant rate of C/20 to 4.2 V again
+
+The data was recorded in two excel files. 
+
+### A123 battery (LFP)
+To further test SOC estimation, the dependency of ambient temperature was investigated. As a part of the workflow low-current OCV-COV tests was conducted, and this data was used for the project. However, no test description is available for non-CALCE consortium members. The data was recorded in two excel files. 
+
+## 3. Output data
+All four files contained measurements of voltage, current and time, however stored with different column names and in different units. Some of the files contained derived metrics such as capacity. 
+
+## 4. Dataset Application & Preprocessing
+### Real-to-sim
+The CALCE data was merged into one dataset and used for validation of the classifier trained on simulated data (experiments/09_calce_data_integration).  
+
+### Future application 
+This data will probably not be used for further experimental testing since the size of the data set was very limited. 
+
+
+---
+# Combined dataset
+
+Due to the lack of large datasets containing both LFP and NMC batteries, two independent datasets were combined to evaluate the model on real battery data. 
+
+## 1. Single-Cell LFP Degradation Dataset (Pérez Vega-Leal et al., 2024)
+* **Reference:** Pérez Vega-Leal, A., Perales Esteve, M. Á., & Martínez Heredia, J. M. (2024). *Experimental dataset of charge and discharge tests of a LiFePO4 rechargeable battery*. [Data in Brief, 54, 110411](https://doi.org/10.1016/j.dib.2024.110411)
+* **Cell Architecture:** Single real cylindrical commercial cell (LiFePO<sub>4</sub> 32700 format, nominal capacity $6000\text{ mAh}$).
+* **Cycling Scope:** 579 complete discharge cycles.
+* **Test Protocol:**
+  * Initial rest period.
+  * Constant-current discharge at $6\text{ A}$ (1C rate) down to a $2.5\text{ V}$ cutoff.
+  * Secondary relaxation/rest period.
+  * Temporal resolution: approximately $1\text{ Hz}$ continuous sampling.
+* **Role in Pipeline:** Serves as a high-capacity, high-resolution single-cell reference for LFP degradation trajectory tracking and rest-relaxation dynamic analysis.
+
+---
+
+## 2. Multi-Temperature NMC Degradation Dataset (Zhu et al., 2022)
+* **Reference:** Zhu, J. et al. (2022). *Fast-charging and degradation of lithium-ion batteries across temperatures*. [Nature Communications, 13, 2800](https://doi.org/10.1038/s41467-022-29837-w)
+* **Cell Architecture:** Real commercial pouch/cylindrical NMC cells.
+* **Evaluated Samples:** Three distinct cells tested across different thermal environments:
+  * `CY25-05_1 #1` (tested at 25 °C)
+  * `CY35-05_1-#1` (tested at 35 °C)
+  * `CY45-05_1-#1` (tested at 45 °C)
+* **Cycling Scope:** 1,782 total discharge cycles across the three specimens.
+* **Role in Pipeline:** Provides thermal-stress aging profiles to evaluate chemistry classification robustness and model generalization across varying operational temperatures (25 °C, 35 °C, and 45 °C).
+
+---
+
+## Dataset Summary Comparison
+
+| Dataset Source | Chemistry | Cell Format | Nominal Capacity | Cycles Included | Key Operational Conditions |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Pérez Vega-Leal et al. (2024)** | LiFePO<sub>4</sub> (LFP) | Cylindrical 32700 | 6000 mAh | 579 cycles | 6 A discharge to 2.5 V, ~1 Hz sampling, rest periods |
+| **Zhu et al. (2022)** | NMC | Commercial cell | Varied | 1,782 cycles (3 cells) | Multi-temperature aging (25 °C, 35 °C, 45 °C) |
+---
+
 # EMPA: Aurora Robotic Platform
 
 ## References & Data Availability
@@ -99,76 +180,3 @@ Initilly this data is used as test data in a model trained on simulated data ('e
 ### Future application 
 The data will potenitally be used as training data. 
 
----
-
-# Center for advanced life cycle engineering (CALCE), University of Maryland
-## References
-[CALCE Battery Research Group Data](https://calce.umd.edu/battery-data)
-
----
-
-## 1. Selected Datasets & Chemistries
-* **Testing Temperature:** 25 °C
-
-| Cell Model | Form Factor | Chemistry | Selected Files / Samples | Temperature |
-| :--- | :--- | :--- | :--- | :--- |
-| **Samsung INR 18650-20R battery** | Cylindrical 18650 | LiNiMnCo / Graphite (NMC) | Low-current OCV (Sample 1 and Sample 2) | 25 °C |
-| **A123 battery ** | Cylindrical 18650 / 26650 | LiFePO<sub>4</sub> (LFP) | Low-current OCV | 25°C |
-
-
-## 2. Test description
-### Samsung INR 18650-20R battery (NMC)
-The low-current OCV test applied a low current to charge and discharge the battery at 25°C. This was done in five steps: 
-* The battery was charged to its upper cut-off voltage value of 4.2 V at constant current of 1C-rate
-* Secondly, it was charged at constant voltage until its current was reduced to 0.01C
-* Then, it was discharged at constant rate of C/20 until voltage dropped to 2.5 V
-* Finally, it was fully charged at constant rate of C/20 to 4.2 V again
-
-
-### A123 battery (LFP)
-No test description is available for non-CALCE consortium members. 
-Contains 2 files step time, current, voltage 
-
-
-## 3. Dataset Application & Preprocessing
-* **Cross-Chemistry Validation:** Provides standard commercial form-factor baselines for both NMC and LFP chemistries to complement the R2032 laboratory coin-cell data from Aurora.
-* **Low-Current OCV Reference:** The A123 low-current dataset provides near-equilibrium open-circuit voltage curves, suitable for thermodynamic reference modeling, state-of-charge (SoC) calibration, and pseudo-OCV feature extraction.
-* **Pipeline Alignment:** Raw time-series channels (time, voltage, current, charge/discharge capacity) are extracted from CALCE data files and mapped to the standardized project schema to match Aurora's Battery Data Format (BDF) pipeline.
-
----
-# Combined dataset
-
-Due to the lack of large datasets containing both LFP and NMC batteries, two independent datasets were combined to evaluate the model on real battery data. 
-
-## 1. Single-Cell LFP Degradation Dataset (Pérez Vega-Leal et al., 2024)
-* **Reference:** Pérez Vega-Leal, A., Perales Esteve, M. Á., & Martínez Heredia, J. M. (2024). *Experimental dataset of charge and discharge tests of a LiFePO4 rechargeable battery*. [Data in Brief, 54, 110411](https://doi.org/10.1016/j.dib.2024.110411)
-* **Cell Architecture:** Single real cylindrical commercial cell (LiFePO<sub>4</sub> 32700 format, nominal capacity $6000\text{ mAh}$).
-* **Cycling Scope:** 579 complete discharge cycles.
-* **Test Protocol:**
-  * Initial rest period.
-  * Constant-current discharge at $6\text{ A}$ (1C rate) down to a $2.5\text{ V}$ cutoff.
-  * Secondary relaxation/rest period.
-  * Temporal resolution: approximately $1\text{ Hz}$ continuous sampling.
-* **Role in Pipeline:** Serves as a high-capacity, high-resolution single-cell reference for LFP degradation trajectory tracking and rest-relaxation dynamic analysis.
-
----
-
-## 2. Multi-Temperature NMC Degradation Dataset (Zhu et al., 2022)
-* **Reference:** Zhu, J. et al. (2022). *Fast-charging and degradation of lithium-ion batteries across temperatures*. [Nature Communications, 13, 2800](https://doi.org/10.1038/s41467-022-29837-w)
-* **Cell Architecture:** Real commercial pouch/cylindrical NMC cells.
-* **Evaluated Samples:** Three distinct cells tested across different thermal environments:
-  * `CY25-05_1 #1` (tested at 25 °C)
-  * `CY35-05_1-#1` (tested at 35 °C)
-  * `CY45-05_1-#1` (tested at 45 °C)
-* **Cycling Scope:** 1,782 total discharge cycles across the three specimens.
-* **Role in Pipeline:** Provides thermal-stress aging profiles to evaluate chemistry classification robustness and model generalization across varying operational temperatures (25 °C, 35 °C, and 45 °C).
-
----
-
-## Dataset Summary Comparison
-
-| Dataset Source | Chemistry | Cell Format | Nominal Capacity | Cycles Included | Key Operational Conditions |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Pérez Vega-Leal et al. (2024)** | LiFePO<sub>4</sub> (LFP) | Cylindrical 32700 | 6000 mAh | 579 cycles | 6 A discharge to 2.5 V, ~1 Hz sampling, rest periods |
-| **Zhu et al. (2022)** | NMC | Commercial cell | Varied | 1,782 cycles (3 cells) | Multi-temperature aging (25 °C, 35 °C, 45 °C) |
----
