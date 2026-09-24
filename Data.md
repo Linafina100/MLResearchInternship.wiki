@@ -29,21 +29,25 @@ The low-current OCV test applied a low current to charge and discharge the batte
 The data was recorded in two excel files. 
 
 ### A123 battery (LFP)
-To further test SOC estimation, the dependency of ambient temperature was investigated. As a part of the workflow low-current OCV-COV tests was conducted, and this data was used for the project. However, no test description is available for non-CALCE consortium members. The data was recorded in two excel files. 
+To further test SOC estimation, the dependency of ambient temperature was investigated. As a part of the workflow low-current OCV-SOC tests were conducted, and this data was used for the project. However, no test description is available for non-CALCE consortium members. The data was recorded in two excel files. 
 
 ## 3. Output data
-All four files contained measurements of voltage, current and time, however stored with different column names and in different units. Some of the files contained derived metrics such as capacity. 
+All four files contained measurements of voltage, current and time; however, they were stored with different column names and in different units. Some of the files contained derived metrics such as capacity. 
 
 ## 4. Dataset Application & Preprocessing
+
+## Data integration
+To obtain a dataset consisting of both NMC and LFP batteries, the four files were merged into one dataset. In practice, this meant standardising units and column names. 
+
 ### Real-to-sim
 The CALCE data was merged into one dataset and used for validation of the classifier trained on simulated data (experiments/09_calce_data_integration).  
 
 ### Future application 
-This data will probably not be used for further experimental testing since the size of the data set was very limited. 
+Future experimental extensions using this specific CALCE dataset may be limited due to the small sample size.
 
 
 ---
-# Combined dataset
+# Single-Cell LFP Degradation Dataset and Multi-Temperature NMC Degradation Dataset
 
 Due to the lack of large datasets containing both LFP and NMC batteries, two independent datasets were combined to evaluate the model on real battery data. 
 
