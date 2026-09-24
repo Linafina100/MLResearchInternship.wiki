@@ -13,7 +13,7 @@
 | Cell Model | Form Factor | Chemistry | Selected Files / Samples | Temperature |
 | :--- | :--- | :--- | :--- | :--- |
 | **Samsung INR 18650-20R battery** | Cylindrical 18650 | LiNiMnCo / Graphite (NMC) | Low-current OCV (Sample 1 and Sample 2) | 25 °C |
-| **A123 battery ** | Cylindrical 18650 / 26650 | LiFePO<sub>4</sub> (LFP) | Low-current OCV | 25°C |
+| **A123 battery** | Cylindrical 18650 / 26650 | LiFePO<sub>4</sub> (LFP) | Low-current OCV | 25°C |
 
 
 ## 2. Test description
