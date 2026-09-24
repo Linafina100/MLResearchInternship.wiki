@@ -101,8 +101,8 @@ The data will potenitally be used as training data.
 
 ---
 
-# CALCE
-## References and availability
+# Center for advanced life cycle engineering (CALCE), University of Maryland
+## References
 [CALCE Battery Research Group Data](https://calce.umd.edu/battery-data)
 
 ---
@@ -110,12 +110,27 @@ The data will potenitally be used as training data.
 ## 1. Selected Datasets & Chemistries
 * **Testing Temperature:** 25 °C
 
-| Cell Model | Form Factor | Chemistry | Selected Files / Samples | Testing Condition |
+| Cell Model | Form Factor | Chemistry | Selected Files / Samples | Temperature |
 | :--- | :--- | :--- | :--- | :--- |
-| **Samsung INR 18650-20R** | Cylindrical 18650 | LiNiMnCo / Graphite (NMC) | Sample 1, Sample 2 | Continuous cycling at 25 °C |
-| **A123 Systems** | Cylindrical 18650 / 26650 | LiFePO<sub>4</sub> (LFP) | Low-current OCV file | Low-current pseudo-OCV at 25 °C |
+| **Samsung INR 18650-20R battery** | Cylindrical 18650 | LiNiMnCo / Graphite (NMC) | Low-current OCV (Sample 1 and Sample 2) | 25 °C |
+| **A123 battery ** | Cylindrical 18650 / 26650 | LiFePO<sub>4</sub> (LFP) | Low-current OCV | 25°C |
 
-## 2. Dataset Application & Preprocessing
+
+## 2. Test description
+### Samsung INR 18650-20R battery (NMC)
+The low-current OCV test applied a low current to charge and discharge the battery at 25°C. This was done in five steps: 
+* The battery was charged to its upper cut-off voltage value of 4.2 V at constant current of 1C-rate
+* Secondly, it was charged at constant voltage until its current was reduced to 0.01C
+* Then, it was discharged at constant rate of C/20 until voltage dropped to 2.5 V
+* Finally, it was fully charged at constant rate of C/20 to 4.2 V again
+
+
+### A123 battery (LFP)
+No test description is available for non-CALCE consortium members. 
+Contains 2 files step time, current, voltage 
+
+
+## 3. Dataset Application & Preprocessing
 * **Cross-Chemistry Validation:** Provides standard commercial form-factor baselines for both NMC and LFP chemistries to complement the R2032 laboratory coin-cell data from Aurora.
 * **Low-Current OCV Reference:** The A123 low-current dataset provides near-equilibrium open-circuit voltage curves, suitable for thermodynamic reference modeling, state-of-charge (SoC) calibration, and pseudo-OCV feature extraction.
 * **Pipeline Alignment:** Raw time-series channels (time, voltage, current, charge/discharge capacity) are extracted from CALCE data files and mapped to the standardized project schema to match Aurora's Battery Data Format (BDF) pipeline.
