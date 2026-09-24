@@ -36,7 +36,7 @@ All four files contained measurements of voltage, current and time; however, the
 
 ## 4. Dataset Application & Preprocessing
 
-## Data integration
+### Data integration
 To obtain a dataset consisting of both NMC and LFP batteries, the four files were merged into one dataset. In practice, this meant standardising units and column names. 
 
 ### Real-to-sim
