@@ -1,5 +1,66 @@
+# Sandia National Laboratories (SNL)
+
+## References 
+
+[Degradation of Commercial Lithium-Ion Cells as a Function of Chemistry and Cycling Conditions](https://iopscience.iop.org/article/10.1149/1945-7111/abae37)
+
+All raw cycling records and processed diagnostic files are available on [batteryarchive.org](https://batteryarchive.org) under a standardized directory schema:
+* **Summary Files (`*_cycle_data.csv`)**: Row-by-row cycle-level summaries providing cycle index, charge capacity, discharge capacity, charge energy, discharge energy, maximum/minimum temperature, and round-trip efficiency.
+* **Continuous Time-Series Files (`*_timeseries.csv`)**: High-rate sequential logs containing raw timestamped arrays for test time ($t$), cycle index, step index, voltage ($V$), current ($I$), and thermocouple temperature ($T$).
+
 
 ---
+## 1. Selected Datasets & Chemistries 
+A total of 30 LFP cells and 32 NMC cells was used, NCA cells was excluded. 
+
+
+| Cell Model | Form Factor | Chemistry | Selected Files / Samples | Temperature | V-span|
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **LG Chem** |  18650HG2 | LiNiMnCo (NMC811) | `*_timeseries.csv` | 15, 25, 35 °C | 2.0V - 4.2V |
+| **A123 battery** | APR18650M1A| LiFePO<sub>4</sub> (LFP) | `*_timeseries.csv` | 15, 25, 35°C | 2.0V - 3.6 V |
+
+---
+## 2. Experimental details
+The cells were cycled under constant current square wave duty cycles across 12 varying conditions:
+| SOC, Temp, C-rate  |  |  |  |
+| :---  | :--- | :---  | :--- |
+| 40-60%, 25°C, 0.5C | 0-100%, 15°C, 1C | 0-100%, 15°C, 2C | 40-60%, 25°C, 3C |
+| 20-80%, 25°C, 0.5C | 0-100%, 25°C, 1C | 0-100%, 25°C, 2C | 20-80%, 25°C, 3C |
+| 0-100%, 25°C, 0.5C | 0-100%, 35°C, 1C | 0-100%, 35°C, 2C | 0-100%, 25°C, 3C |
+
+### Cycling protocol 
+The cycling pipeline follows a closed-loop, adaptive structure designed to monitor degradation systematically over long test horizons:
+
+1. **Pre-Test Initialization**: Cells are thermally equilibrated in environmental chambers for 24 hours at the target temperature (15°C, 25°C, or 35°C), discharged, and characterized with a baseline Electrochemical Impedance Spectroscopy (EIS) sweep at 0% SOC.
+2. **Standard Capacity Check (Diagnostic Benchmark)**: Every round begins and ends with three full 0%–100% SOC reference cycles at 0.5C (CCCV charge with a 0.05 A cutoff taper) to measure current capacity and round-trip efficiency under consistent conditions. 
+3. **Stress Aging Block**: The cell undergoes repeated cycling (125 to 1,000 cycles) under its designated combination of ambient temperature, DOD window (40%–60%, 20%–80%, or 0%–100%), and discharge rate (0.5C to 3C), always charging at 0.5C.
+4. **Adaptive Health Feedback**: EIS sweeps are repeated at approximately every 3% cumulative capacity loss[cite: 1]. If a cell loses more than 5% capacity within a single round, the cycle count of the next block is halved to capture rapid degradation kinetics with higher resolution.
+5. **Termination Benchmark**: The loop repeats until the cell degrades to 80% of its initial nominal capacity, marking the end of the test.
+
+---
+## 3. Data and Repository Structure
+
+The dataset from this study captures battery degradation across two temporal dimensions: macro degradation tracking over months of operation and high-frequency micro time-series logging during cycling.
+
+### Macro Time-Series (Long-Term Aging Metrics)
+Long-term degradation curves track cell health as a function of **Equivalent Full Cycles (EFC)** and cumulative operating time:
+* **Equivalent Full Cycles (EFC)**: Evaluated as:
+  $$\text{EFC} = \frac{\text{Cumulative Capacity Throughput (Ah)}}{\text{Nominal Cell Capacity (Ah)}}$$
+  This normalizes usage across different DOD windows (e.g., five 40%–60% SOC cycles equal 1.0 EFC)
+* **Discharge Capacity Retention (% of initial)**: Measured during the standard 0.5C diagnostic checks at the end of each round.
+* **Cumulative Discharge Energy (kWh)**: Sum of energy delivered over all discharges up to the 80% capacity threshold, accounting for voltage plateaus and capacity differences.
+* **Round-Trip Efficiency (RTE, %)**: Calculated per cycle as $\frac{E_{\text{discharge}}}{E_{\text{charge}}} \times 100$, tracking the growth of internal cell impedance over time.
+
+### Micro Time-Series (High-Frequency Cycle Profiles)
+At the individual cycle level, the continuous operational data logged by the Arbin testing system includes:
+* **Cell Voltage ($V(t)$)**: Measured continuously between cutoff limits (2.0–3.6 V for LFP; 2.0–4.2 V for NMC). The shape and overpotential of the voltage plateau reflect polarization and state-of-health changes.
+* **Current ($I(t)$)**: Tracks constant-current (CC) discharge/charge steps and the exponential current taper down to 0.05 A during the constant-voltage (CV) charging phase.
+* **Surface Skin Temperature ($T_{\text{skin}}(t)$)**: Monitored via Kapton-taped thermocouples on the cell exterior to capture entropic heat generation and resistive Joule heating during higher C-rate discharge (1C–3C).
+* **Periodic EIS Sweeps**: Intermittent impedance spectra ($Z', Z''$) collected at approximately 3% capacity loss intervals to resolve charge-transfer resistance ($R_{\text{ct}}$) and solid-state diffusion kinetics[.
+
+---
+
+
 
 # Center for advanced life cycle engineering (CALCE), University of Maryland
 ## References
