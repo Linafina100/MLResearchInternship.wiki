@@ -268,7 +268,9 @@ All batteries feature a graphite-based anode composition, while the cathode comp
 * **NMC:** LG Chem INR21700-M50 (4850 mAh)
 * **LFP:** A123 Systems ANR26650m1-B (2500 mAh)
 
-> **Note:** There are six samples tested for each chemistry.
+There are six samples tested for each chemistry.
+
+
 
 ---
 
@@ -283,6 +285,10 @@ The primary goal of this study is to characterize and compare the cells in terms
 * **Discharge Rates (LFP):** C/20, 1C, 2C, 3C, 5C, 10C, 15C, and 20C.
 * **Measurements:** Voltage, current, and cell surface temperature are recorded for each cell and experiment.
 
+
+## 3. Data integration to existing pipeline
+
+At the moment, we are simulating batteries that have capacities 1,200 mAh, 2,000 mAh, and 3,500 mAh and C-rates 0.1C to 0.2C (simulate_batteries.py). In other words, we may need to update simulations to fit this dataset better if the model is not generalizing well. A first step would be to use only 25 °C data for NMC and LFP, and to use only C-rate C/20. 
 ---
 
 ## Future Application
