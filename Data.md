@@ -245,7 +245,9 @@ At the individual cycle level, the continuous operational data logged by the Arb
 ---
 # Experimental data of three lithium-ion batteries under galvanostatic discharge tests at different C-rates and operating temperatures
 ## References
-[Dataset](https://github.com/Linafina100/MLResearchInternship/wiki/Data/_edit)
+
+[Dataset]
+(https://github.com/Linafina100/MLResearchInternship/wiki/Data/_edit)
 [Paper](https://www.sciencedirect.com/science/article/pii/S2352340921001785)
 This study is conduced by E. Catenaro, D.M. Rizzo and S. Onori at Stanford university. 
 ---
