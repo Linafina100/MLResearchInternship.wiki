@@ -243,38 +243,48 @@ At the individual cycle level, the continuous operational data logged by the Arb
 * **Periodic EIS Sweeps**: Intermittent impedance spectra ($Z', Z''$) collected at approximately 3% capacity loss intervals to resolve charge-transfer resistance ($R_{\text{ct}}$) and solid-state diffusion kinetics[.
 
 ---
-# Experimental data of three lithium-ion batteries under galvanostatic discharge tests at different C-rates and operating temperatures
+# Experimental Data of Three Lithium-Ion Batteries Under Galvanostatic Discharge Tests at Different C-Rates and Operating Temperatures
+
 ## References
 
-[Dataset]
-(https://github.com/Linafina100/MLResearchInternship/wiki/Data/_edit)
-[Paper](https://www.sciencedirect.com/science/article/pii/S2352340921001785)
-This study is conduced by E. Catenaro, D.M. Rizzo and S. Onori at Stanford university. 
+* **[Dataset Link](https://github.com/Linafina100/MLResearchInternship/wiki/Data/_edit)**
+* **[Research Paper](https://www.sciencedirect.com/science/article/pii/S2352340921001785)**
+
+This study was conducted by E. Catenaro, D.M. Rizzo, and S. Onori at Stanford University.
+
 ---
 
 ## Introduction
-This dataset has not yet been utilized in the pipeline. This chapter is written as documentation for possible future use. 
 
+This dataset has not yet been utilized in the pipeline. This documentation serves as a reference for possible future use.
+
+---
 
 ## 1. Batteries
-All batteries have a graphite-based anode composition. The cathode composition varies:
-* NCA: Panasonic NCR-18650B (3350 mAh) (not used on this study)
-* NMC: LG Chem INR21700-M50 (4850 mAh) 
-* LFP: A123 Systems ANR26650m1-B (2500 mAh)
 
-There are six samples for each chemistry. 
+All batteries feature a graphite-based anode composition, while the cathode composition varies across models:
 
-## 2. Test description
-The goal of this paper is to characterize and compare the cells in terms of discharge capacity, discharge efficiency, thermal robustness, specific energy and specific power. 
+* **NCA:** Panasonic NCR-18650B (3350 mAh) *(not used in this study)*
+* **NMC:** LG Chem INR21700-M50 (4850 mAh)
+* **LFP:** A123 Systems ANR26650m1-B (2500 mAh)
 
-* each battery is first fully charged through CC-CV protocol
-* a galvanostatic (constant current) discharge profile is applied from 100% state of charge to the voltage cut off limit is reached (2.5 V for NMC and 2 V for LFP) 
-* the discharge is performed under controlled temperature conditions, 5, 25, and 35 degrees Celcius. 
-* discharge rates for NMC: C/20, 1C, 2C, 3C, 5C 
-* discharge rates for LFP: C/20, 1C, 2C, 3C, 5C, 10C, 15C, 20C 
-* Voltage, current and cell surface temperature is measured on each cell and for each experiment 
+> **Note:** There are six samples tested for each chemistry.
 
-### Future application 
-This dataset can be used to expand the experimental testing in the future. 
+---
 
+## 2. Test Description
 
+The primary goal of this study is to characterize and compare the cells in terms of discharge capacity, discharge efficiency, thermal robustness, specific energy, and specific power.
+
+* **Charging:** Each battery is first fully charged through a CC-CV protocol.
+* **Discharge Profile:** A galvanostatic (constant current) discharge profile is applied from 100% state of charge until the voltage cut-off limit is reached (2.5 V for NMC and 2 V for LFP).
+* **Temperature Conditions:** Discharges are performed under controlled temperatures of 5°C, 25°C, and 35°C.
+* **Discharge Rates (NMC):** C/20, 1C, 2C, 3C, and 5C.
+* **Discharge Rates (LFP):** C/20, 1C, 2C, 3C, 5C, 10C, 15C, and 20C.
+* **Measurements:** Voltage, current, and cell surface temperature are recorded for each cell and experiment.
+
+---
+
+## Future Application
+
+This dataset can be used to expand experimental testing and model validation in future pipeline iterations.
