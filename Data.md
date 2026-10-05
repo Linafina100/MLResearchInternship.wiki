@@ -242,7 +242,6 @@ At the individual cycle level, the continuous operational data logged by the Arb
 * **Surface Skin Temperature ($T_{\text{skin}}(t)$)**: Monitored via Kapton-taped thermocouples on the cell exterior to capture entropic heat generation and resistive Joule heating during higher C-rate discharge (1C–3C).
 * **Periodic EIS Sweeps**: Intermittent impedance spectra ($Z', Z''$) collected at approximately 3% capacity loss intervals to resolve charge-transfer resistance ($R_{\text{ct}}$) and solid-state diffusion kinetics[.
 
----
 # Experimental Data of Three Lithium-Ion Batteries Under Galvanostatic Discharge Tests at Different C-Rates and Operating Temperatures
 
 ## References
@@ -268,9 +267,7 @@ All batteries feature a graphite-based anode composition, while the cathode comp
 * **NMC:** LG Chem INR21700-M50 (4850 mAh)
 * **LFP:** A123 Systems ANR26650m1-B (2500 mAh)
 
-There are six samples tested for each chemistry.
-
-
+> **Note:** There are six samples tested for each chemistry.
 
 ---
 
@@ -285,10 +282,16 @@ The primary goal of this study is to characterize and compare the cells in terms
 * **Discharge Rates (LFP):** C/20, 1C, 2C, 3C, 5C, 10C, 15C, and 20C.
 * **Measurements:** Voltage, current, and cell surface temperature are recorded for each cell and experiment.
 
+---
 
-## 3. Data integration to existing pipeline
+## 3. Data Integration to Existing Pipeline
 
-At the moment, we are simulating batteries that have capacities 1,200 mAh, 2,000 mAh, and 3,500 mAh and C-rates 0.1C to 0.2C (simulate_batteries.py). In other words, we may need to update simulations to fit this dataset better if the model is not generalizing well. A first step would be to use only 25 °C data for NMC and LFP, and to use only C-rate C/20. 
+Currently, our simulation script (`simulate_batteries.py`) targets capacities of **1,200 mAh, 2,000 mAh, and 3,500 mAh** with C-rates ranging from **0.1C to 0.2C**. 
+
+Because these parameters diverge from the physical dataset, we may need to update our simulations to ensure proper model generalization. 
+
+* **Recommended First Step:** Restrict initial validation to **25°C data** for both NMC and LFP, utilizing exclusively the **C/20 C-rate**.
+
 ---
 
 ## Future Application
