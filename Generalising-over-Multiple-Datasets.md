@@ -1,56 +1,31 @@
-There are architectural challenges in generalizing the machine learning model for battery chemistry classification (LFP vs. NMC) across different datasets and physical battery sizes. The focus is on transitioning to robust, scale-invariant predictions suitable for the dynamic environment of a recycling line (unknown SOC/SOH).
+So far, all sim-to-real experiments (07, 16–21) have trained on synthetic PyBaMM data and tested on the same small real dataset: 1 LFP and 3 NMC cells. The two calibration constants behind the best result in experiment 21 were also tuned directly to this dataset. This raises the question: do these settings generalize, or are they overfit to this specific dataset?
 
-## Dataset Summary
+This experiment tests that by using the same trained pipeline and synthetic data without resimulation, but evaluating it on a completely independent dataset: the EMPA RO-Crate dataset. It contains 199 real coin cells (167 NMC, 32 LFP) from a different lab and cell format than the original dataset. The EMPA dataset differs from the synthetic assumptions in two ways: all cells were tested at 25°C, which is within the synthetic 15–35°C range, and C-rate varies by cell (about 0.07–1.3C), with no cells reaching SOH = 0.8 at the synthetic 0.1–0.2C range. Therefore, the real test set is matched on SOH = 0.8 only and uses the actual C-rate range.
 
-* **exp07:** Real-world data from high-capacity battery cells (large physical format).
-* **EMPA:** Real-world data from low-capacity cells.
-* **SNL:** Real-world test data from small battery cells (~1–3 Ah).
+The pipeline needed preprocessing of the raw files, done with build_real_empa_dataset.py. This step uses the metadata for each chemistry, reads the parquet file, splits each cycle into its discharge phase and derives capacity by cumulative trapezoidal integration of |current| over time. Furthermore BOL (beginning-of-life) capacity per cell was calculated as the max discharge capacity over its first 10 cycles and SOH(cycle) = capacity(cycle)/BOL.
 
----
+Three silent data-quality issues were found and fixed:
 
-## 1. Scale Dependency and Physical Size (Resolved)
+False discharge segments: Long, low-voltage rest periods were mistaken for discharges.
+Real data dropped: The fixed dQ > 1e-5 Ah threshold rejected most tiny coin-cell steps. Resampling each discharge to 80 capacity points recovered all 10,993 cycles.
+~1000× dV/dQ mismatch: Real cells were 1–13 mAh versus 1.2–3.5 Ah synthetic cells. Real capacity was therefore rescaled to 0–2 Ah before calculating dV/dQ, matching discharge depth rather than absolute cell capacity.
 
-**Symptom:**
-In the original framework, the dV/dQ features (voltage slope) were calculated based on absolute Ampere-hours (Ah). Because these values are directly proportional to the physical size of the battery, the Random Forest model learned to classify the cells' *dimensions* rather than their *chemistry*. This caused the small cells (EMPA and SNL) to be misinterpreted and compressed toward zero on the y-axis compared to the large-scale exp07 cells.
+When doing a sweep across different initial SOC. The model trains on random initial SOC from 1.0 to 0.5 and then for every real cycle at SOH=0.8+/-0.02, it derives 8 truncated sub-traces one per Initial_SOC in [1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3] this tests extrapolation, not just interpolation. Result: 87,944 real SOC-sweep variants (10,993 cycles x 8 buckets), all buckets equally sized. Because of earlier problems the sweep was investigated in 2.5 V - 3.0 V target zone. All 8 Initial_SOC buckets are pooled together for mutual-coverage filter (>=20% real+synthetic coverage per bin, else the bin is dropped).
 
-**Solution: Ratio-to-Median Scaling**
-Since batteries arrive at the recycling line with unknown residual capacity, we cannot normalize the total capacity (Q) from 0 to 1 (we do not know where 1 is). Instead, a row-wise shape normalization is applied:
+## Result
 
-1. Calculate the dV/dQ for the specific observed window.
-2. Divide each individual window's (bin's) value by the row's own median for the observed window.
-3. The result makes the features **scale-invariant** — the model now exclusively analyzes how the curve changes relative to its own baseline. This creates a clear convergence in the shallow and mid-voltage ranges and successfully isolates the LFP dip between exp07 and EMPA.
+| Initial_SOC | n | RF balanced | RF LFP recall | RF NMC recall | XGB balanced | XGB LFP recall | XGB NMC recall |
+|---|---|---|---|---|---|---|---|
+| 1.0 | 10,993 | 97.89% | 1.000 | 0.958 | 97.90% | 1.000 | 0.958 |
+| 0.9 | 10,993 | 98.50% | 1.000 | 0.970 | 98.54% | 1.000 | 0.971 |
+| 0.8 | 10,993 | 97.93% | 1.000 | 0.959 | 98.03% | 1.000 | 0.961 |
+| 0.7 | 10,993 | 98.10% | 0.995 | 0.967 | 98.21% | 0.993 | 0.971 |
+| 0.6 | 10,993 | 98.23% | 0.995 | 0.970 | 98.29% | 0.995 | 0.971 |
+| 0.5 | 10,993 | 98.46% | 0.998 | 0.971 | 98.49% | 0.998 | 0.972 |
+| 0.4* | 10,993 | 98.53% | 0.999 | 0.972 | 98.63% | 0.999 | 0.974 |
+| 0.3* | 10,993 | 98.28% | 0.993 | 0.973 | 98.32% | 0.992 | 0.974 |
 
----
+\* extrapolation: below the synthetic training data's own Initial_SOC
+range (~0.50-0.99).
 
-## 2. Sparse Data and Extreme Volatility (Resolved)
-
-**Symptom:**
-Initial tests using row-wise normalization caused extreme, artificial spikes (EMPA NMC showed swings from +25 down to -150) and pipeline crashes due to "invalid value" (NaN/Inf) division errors.
-
-**Root Cause:**
-Batteries that terminate discharge extremely early leave the deepest voltage windows virtually empty. Mathematical operations on these windows led to division by near-zero (causing massive artificial spikes) or division by zero with zero variance (causing crashes).
-
-**Implemented Solution:**
-
-* **Chemistry Coverage Filter:** A static requirement of `≥20%` data coverage per voltage window, which trims away the sparse outliers and stabilizes the denominator.
-* **Minimum Bins Guard:** A hard threshold (`min_bins >= 3`) that forces the code to ignore rows lacking sufficient data to form a meaningful geometric shape.
-
----
-
-## 3. Structural Shape Mismatch – "The LFP Knee" (Open Problem)
-
-**Symptom:**
-At deep discharges (e.g., SOC=0.2), the alignment falls apart for the SNL dataset. Unlike exp07 and EMPA (which continue to rise steeply in the normalized dV/dQ scale at voltages below 2.8V), the SNL curves flatten out completely around ~1.0. The separation between LFP and NMC disappears entirely for SNL at these depths.
-
-**Root Cause: Physics Calibration vs. Reality**
-This is a **structural error**, not a scaling error. The ratio-to-median transform works exactly as intended — the issue is that the shape it tries to highlight differs from the model's synthetic training foundation.
-
-* The synthetic training data from the PyBaMM simulator is calibrated with an OCV (Open Circuit Voltage) curve that yields a relatively soft, progressive voltage drop for LFP.
-* The real-world small cells in the SNL dataset exhibit a much **sharper voltage drop** (a "knee") at the end of the discharge.
-* Because SNL's bin-to-bin change is so sudden and extreme at the deep end, the variance relative to the window's own median becomes negligible. The model fails to find the soft slope behavior it expects.
-
-**Forward-Looking Actions**
-A mathematical transformation of the observed window can never correct a geometric difference between the simulator and reality. To include SNL and similar batteries in the production model, upstream adjustments are required:
-
-1. **Parametric Recalibration:** Replace the parameter set in PyBaMM with physics data that forces a sharper LFP knee at low voltages.
-2. **Geometric Data Augmentation:** Apply artificial distortions to the existing PyBaMM data post-simulation to train the Random Forest model to recognize *both* soft and sharp voltage drops as valid LFP signatures.
+<img width="905" height="323" alt="Screenshot 2026-10-07 at 15 11 59" src="https://github.com/user-attachments/assets/6c85fdf6-abd3-4662-8ca5-9ade4bc479bb" />
