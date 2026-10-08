@@ -29,3 +29,7 @@ When doing a sweep across different initial SOC. The model trains on random init
 range (~0.50-0.99).
 
 <img width="905" height="323" alt="Screenshot 2026-10-07 at 15 11 59" src="https://github.com/user-attachments/assets/6c85fdf6-abd3-4662-8ca5-9ade4bc479bb" />
+
+The pipeline was the extended to match real cicumstances more with a SOH range 1.0 - 0.8 and a usage of all voltage bins. This improved results further. This lead to 7 bins survive now vs. 5 before -- widening the SOH range let LFP's less-degraded (higher-SOH) cells reach further up its plateau into 3.1-3.3V, a region that at fixed SOH=0.8 LFP's synthetic voltage never touched (0% coverage, per experiment 01's structural LFP-vs-NMC ceiling discussion). This lead to improved results, 99.14% balanced accurracy for Random Forest and 99.15% for XGBoost. 
+
+Another dataset, CALCE, was then added to the pipeline. However, there was multiple issues connected to this dataset. First of all, one of the three NMC batteries never drops below 3.49 V. Additionally, CALCE runs a low OCV-protocol which pushes the LFP dV/dQ magnitude outside the range. The results for both models were 2/4 correct, raw accuracy 50.00%, balanced accuracy 50.00%, LFP recall 0.000, NMC recall 1.000. 
