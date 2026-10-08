@@ -29,7 +29,7 @@ However, a bin surviving does not mean it is reliable. Some newly included bins 
 
 Some fixes were tested to improve SNL results by recalibrating the LFP OCP tail parameter, using the same approach as Experiment 21. However, the parameter could not reproduce the steeper SNL LFP profiles: changing the rate constant had no effect beyond about −3.4, and changing the tail coefficient had no effect on the simulated discharge at all. The SNL cells required a target value of about −6.67, so this OCP parameterization could not close the gap and the approach was not pursued further.
 
-Experiment 32 then tested several approaches to improve the low SOC results. The first forced all datasets to end at 2.5 V, but this reduced the useful feature range and introduced artificial overlap, so it was abandoned. Per SOC models improved EMPA at higher SOC but still failed below 0.4 SOC.
+Experiment 32 then tested several approaches to improve the low SOC results. The first focused on the voltage cutoff. Since EMPA is the largest datset, 0% SOC was redefined project wide as a single fixed absolute voltage of ~2.5 V, based on EMPA’s empirically observed real stopping point. This same cutoff was then applied consistently to the real data from exp07, EMPA, and SNL, as well as to the synthetic data generator. Per SOC models were also introduced again and improved EMPA at higher SOC but still failed below 0.4 SOC.
 
 The remaining problem was traced to a **shape mismatch between real and synthetic LFP dV/dQ curves**. Real EMPA LFP reached much steeper values at higher voltages than the synthetic data. Since the previously tested OCP and diffusivity adjustments could not fix this, the negative electrode capacity balance was tested instead.
 
