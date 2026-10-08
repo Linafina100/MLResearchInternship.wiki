@@ -22,3 +22,9 @@ The next experiment investigated whether the gradual performance decline observe
 
 The results were mixed, seen below.
 <img width="797" height="598" alt="Screenshot 2026-10-08 at 15 36 02" src="https://github.com/user-attachments/assets/a1b9d0c2-5aa2-4151-8159-304c2b661643" />
+
+The experiment confirmed the expected pattern: as Initial_SOC decreases, fewer voltage bins survive for all datasets (CALCE: 13→6, EMPA: 7→4, exp07: 9→4, SNL: 15→11).
+
+However, a bin surviving does not mean it is reliable. Some newly included bins have weak coverage or fall outside the synthetic calibration range and can hurt performance. The pooled model avoided some of these unreliable bins by requiring them to work across all SOC levels, but this also removed useful high-voltage features at high SOC. This was not pursued further, but a stricter 30–40% coverage threshold could be a natural next step to exclude the unreliable bins without manually selecting voltage ranges.
+
+Some fixes were tested to improve SNL results by recalibrating the LFP OCP tail parameter, using the same approach as Experiment 21. However, the parameter could not reproduce the steeper SNL LFP profiles: changing the rate constant had no effect beyond about −3.4, and changing the tail coefficient had no effect on the simulated discharge at all. The SNL cells required a target value of about −6.67, so this OCP parameterization could not close the gap and the approach was not pursued further.
