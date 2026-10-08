@@ -28,3 +28,11 @@ The experiment confirmed the expected pattern: as Initial_SOC decreases, fewer v
 However, a bin surviving does not mean it is reliable. Some newly included bins have weak coverage or fall outside the synthetic calibration range and can hurt performance. The pooled model avoided some of these unreliable bins by requiring them to work across all SOC levels, but this also removed useful high-voltage features at high SOC. This was not pursued further, but a stricter 30–40% coverage threshold could be a natural next step to exclude the unreliable bins without manually selecting voltage ranges.
 
 Some fixes were tested to improve SNL results by recalibrating the LFP OCP tail parameter, using the same approach as Experiment 21. However, the parameter could not reproduce the steeper SNL LFP profiles: changing the rate constant had no effect beyond about −3.4, and changing the tail coefficient had no effect on the simulated discharge at all. The SNL cells required a target value of about −6.67, so this OCP parameterization could not close the gap and the approach was not pursued further.
+
+Experiment 32 then tested several approaches to improve the low SOC results. The first forced all datasets to end at 2.5 V, but this reduced the useful feature range and introduced artificial overlap, so it was abandoned. Per SOC models improved EMPA at higher SOC but still failed below 0.4 SOC.
+
+The remaining problem was traced to a **shape mismatch between real and synthetic LFP dV/dQ curves**. Real EMPA LFP reached much steeper values at higher voltages than the synthetic data. Since the previously tested OCP and diffusivity adjustments could not fix this, the negative electrode capacity balance was tested instead.
+
+Reducing the negative electrode scaling factor to **0.7** shifted the synthetic LFP curve to closely match the real EMPA data. When tested in the classifier, this completely removed the EMPA accuracy drop at SOC 0.4–0.3, improving it from around 50% to **99%**. However, the change also reduced exp07 performance at higher SOC and only partly improved SNL.
+
+Overall, the fix confirmed that **negative electrode capacity balance was an important source of the EMPA mismatch**, but one shared synthetic LFP calibration cannot perfectly match all three real datasets.
