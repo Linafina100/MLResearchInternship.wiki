@@ -42,12 +42,14 @@ Why these test lead to this conclusion can also be visualised. In the plot below
 
 This can be further visualised by to the left, visualising the average raw Voltage-vs-Charge to one curve and color per (dataset, chemistry). Right panel is the average dV/dQ vs. voltage, computed the same way the classifier's own features are built (point-to-point per trace, median per 0.1V bin -- NOT a derivative of the smooth left-panel curve). The right panel is the more direct evidence: in the classifier's actual
 feature space, exp07's LFP curve (solid purple) crashes steeply around 3.5-3.7V where EMPA's and SNL's stay flat; SNL's curves (green) swing sharply in the 2.6-2.8V range where the other two don't.
-![Average discharge curves and dV/dQ](plots/average_discharge_curves.png)
+
+![Average discharge curves and dV/dQ](experiments/32_fixed_voltage_cutoff_soc_sweep/plots/average_discharge_curves.png)
 
 Every feature above is an ABSOLUTE dV/dQ value, which scales with a cell's physical size (Ah). Two candidate scale-invariant transforms, where therefore tested, needing no prior knowledge about the chemistries: row-wise Z-SCORE and RATIO-TO-MEDIAN (Each row must have at least 3 valid bins. This prevents NaN and inf values caused by rows with almost no variation). RATIO-TO-MEDIAN was chosen over Z-score: both align cross-dataset scale well, but Z-score partially washes out LFP-vs-NMC separation within a dataset, while ratio-to-median preserves it better. SNL does NOT benefit the same way: at low SOC (0.2) its ratio-to- median curves go flat (~1.0) for both chemistries -- a genuine SHAPE mismatch (not a scale mismatch) a row-wise transform cannot fix.
 
 <html><head></head><body><h3>Full run (exp07 + EMPA) and a coverage bug</h3><p><code inline="">evaluate_per_soc_point_models_ratio_to_median.py</code> uses the same per-SOC structure as the original evaluation, but adds <strong>ratio-to-median normalization</strong>: each row is divided by its own median across the observed bins. The same synthetic dataset was used, with this normalization added on top of the negative-electrode-balance fix.</p><p>The first run showed a large improvement for exp07, from <strong>50–63% to 97–99% balanced accuracy</strong> at Initial_SOC 1.0–0.5. However, EMPA became unstable at SOC 0.7–0.5.</p><p><strong>The cause was a coverage bug.</strong> The shared <code inline="">feature_engineering.py</code> filter checks coverage across both chemistries combined, rather than separately for LFP and NMC. This meant a bin could pass the 20% threshold because of NMC data even when LFP had <strong>0% coverage</strong>. For example, synthetic LFP had no data in the 3.3–3.2 V bin, while synthetic NMC had 100%. The missing LFP values were therefore filled with an imputed value, creating an uninformative feature for the LFP class.</p><p><strong>The fix:</strong> a new filter checks coverage separately for all four DataKind/Chemistry groups and removes a bin if any group has less than 20% coverage. This was added only to this experiment on top of the existing filter.</p><h3>Final results</h3>
-Initial_SOC | exp07 | EMPA
+
+|Initial_SOC | exp07 | EMPA
 -- | -- | --
 1.0 | 97.91% | 92.84%
 0.9 | 98.35% | 99.95%
