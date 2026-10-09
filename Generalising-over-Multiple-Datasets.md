@@ -38,7 +38,7 @@ Reducing the negative electrode scaling factor to **0.7** shifted the synthetic 
 Overall, the fix confirmed that **negative electrode capacity balance was an important source of the EMPA mismatch**, but one shared synthetic LFP calibration cannot perfectly match all three real datasets.
 
 Why these test lead to this conclusion can also be visualised. In the plot below, the different absolute capacities are obvious (SNL LFP ~1Ah, EMPA ~2Ah, exp07 up to ~5.7Ah) and so are different plateau shapes (exp07's LFP plateau sits highest and longest; SNL's and EMPA's sit lower and end sooner).
-![Real discharge curves, individual traces](plots/real_discharge_curves_comparison.png)
+![Real discharge curves, individual traces](https://raw.githubusercontent.com/Linafina100/MLResearchInternship/main/experiments/32_fixed_voltage_cutoff_soc_sweep/plots/real_discharge_curves_comparison.png)
 
 This can be further visualised by to the left, visualising the average raw Voltage-vs-Charge to one curve and color per (dataset, chemistry). Right panel is the average dV/dQ vs. voltage, computed the same way the classifier's own features are built (point-to-point per trace, median per 0.1V bin -- NOT a derivative of the smooth left-panel curve). The right panel is the more direct evidence: in the classifier's actual
 feature space, exp07's LFP curve (solid purple) crashes steeply around 3.5-3.7V where EMPA's and SNL's stay flat; SNL's curves (green) swing sharply in the 2.6-2.8V range where the other two don't.
