@@ -1,14 +1,15 @@
 <html><head></head><body><p>So far, all sim-to-real experiments (07, 16–21) have trained on synthetic PyBaMM data and been tested on the same small real dataset: 1 LFP and 3 NMC cells. The two calibration constants behind the best result in experiment 21 were also tuned directly to this dataset. This raises an important question: <strong>do these settings generalize to other real datasets, or are they overfit to this specific dataset?</strong></p><p>This experiment tests that question by keeping the same trained pipeline and synthetic data, without resimulation, and evaluating it on completely independent real datasets. The first dataset used was the <strong>EMPA RO-Crate dataset</strong>, which contains 199 real coin cells (167 NMC, 32 LFP) from a different laboratory and cell format than the original dataset.</p><h3>EMPA dataset and preprocessing</h3><p>The EMPA dataset differs from the synthetic assumptions in two main ways. All cells were tested at 25°C, which is within the synthetic 15–35°C range, while the C-rate varies between cells (approximately 0.07–1.3C). No cells reach SOH = 0.8 at the synthetic 0.1–0.2C range. Therefore, the real test set is matched on SOH = 0.8 only, while using the actual C-rate range.</p><p>The raw EMPA files required preprocessing with <code inline="">build_real_empa_dataset.py</code>. For each chemistry, the script uses the corresponding metadata, reads the parquet file, extracts the discharge phase of each cycle, and calculates discharge capacity by cumulative trapezoidal integration of <code inline="">|current|</code> over time. Beginning-of-life (BOL) capacity is defined as the maximum discharge capacity over the first 10 cycles, and SOH is calculated as:</p><p><code inline="">SOH(cycle) = capacity(cycle) / BOL capacity</code></p><p>Three data-quality issues were identified and fixed:</p><ul><li><p><strong>False discharge segments:</strong> Long, low-voltage rest periods were incorrectly identified as discharges.</p></li><li><p><strong>Real data being dropped:</strong> The fixed <code inline="">dQ &gt; 1e-5 Ah</code> threshold rejected most of the very small coin-cell steps. Resampling each discharge to 80 capacity points recovered all 10,993 cycles.</p></li><li><p><strong>~1000× dV/dQ mismatch:</strong> Real cells have capacities of only 1–13 mAh, compared with 1.2–3.5 Ah for the synthetic cells. Real capacity was therefore rescaled to 0–2 Ah before calculating dV/dQ. This makes the features represent discharge depth rather than absolute cell capacity.</p></li></ul><h3>SOC sweep</h3><p>The model was trained on synthetic batteries with random <code inline="">Initial_SOC</code> between 1.0 and 0.5. For every real cycle with SOH = 0.8 ± 0.02, eight truncated sub-traces were generated at:</p><p><code inline="">Initial_SOC = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3]</code></p><p>This allows the model to be tested below the SOC range it was trained on, meaning that the lower SOC points test <strong>extrapolation rather than interpolation</strong>.</p><p>This produced 87,944 real SOC-sweep variants (10,993 cycles × 8 SOC points), with all SOC buckets equally represented. Because of earlier coverage problems, the analysis initially focused on the 2.5–3.0 V target zone. All eight SOC buckets were pooled when applying the mutual-coverage filter: a voltage bin was retained only if both the real and synthetic data had at least 20% coverage.</p><h3>Initial EMPA results</h3><p>The results were already strong across the entire SOC sweep:</p>
-Initial_SOC | n | RF balanced | RF LFP recall | RF NMC recall | XGB balanced | XGB LFP recall | XGB NMC recall
--- | -- | -- | -- | -- | -- | -- | --
-1.0 | 10,993 | 97.89% | 1.000 | 0.958 | 97.90% | 1.000 | 0.958
-0.9 | 10,993 | 98.50% | 1.000 | 0.970 | 98.54% | 1.000 | 0.971
-0.8 | 10,993 | 97.93% | 1.000 | 0.959 | 98.03% | 1.000 | 0.961
-0.7 | 10,993 | 98.10% | 0.995 | 0.967 | 98.21% | 0.993 | 0.971
-0.6 | 10,993 | 98.23% | 0.995 | 0.970 | 98.29% | 0.995 | 0.971
-0.5 | 10,993 | 98.46% | 0.998 | 0.971 | 98.49% | 0.998 | 0.972
-0.4* | 10,993 | 98.53% | 0.999 | 0.972 | 98.63% | 0.999 | 0.974
-0.3* | 10,993 | 98.28% | 0.993 | 0.973 | 98.32% | 0.992 | 0.974
+
+| Initial_SOC | n | RF balanced | RF LFP recall | RF NMC recall | XGB balanced | XGB LFP recall | XGB NMC recall |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1.0 | 10,993 | 97.89% | 1.000 | 0.958 | 97.90% | 1.000 | 0.958 |
+| 0.9 | 10,993 | 98.50% | 1.000 | 0.970 | 98.54% | 1.000 | 0.971 |
+| 0.8 | 10,993 | 97.93% | 1.000 | 0.959 | 98.03% | 1.000 | 0.961 |
+| 0.7 | 10,993 | 98.10% | 0.995 | 0.967 | 98.21% | 0.993 | 0.971 |
+| 0.6 | 10,993 | 98.23% | 0.995 | 0.970 | 98.29% | 0.995 | 0.971 |
+| 0.5 | 10,993 | 98.46% | 0.998 | 0.971 | 98.49% | 0.998 | 0.972 |
+| 0.4* | 10,993 | 98.53% | 0.999 | 0.972 | 98.63% | 0.999 | 0.974 |
+| 0.3* | 10,993 | 98.28% | 0.993 | 0.973 | 98.32% | 0.992 | 0.974 |
 
 <img width="905" height="323" alt="Screenshot 2026-10-07 at 15 11 59" src="https://github.com/user-attachments/assets/6c85fdf6-abd3-4662-8ca5-9ade4bc479bb" />
 
