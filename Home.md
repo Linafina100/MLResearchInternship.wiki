@@ -40,14 +40,14 @@ python optimize_empa/...
 
 
 ## Wiki contents
-01 Main pipeline
-02 Experimental data testing
-03 Constant current pipeline
-04 Experiments 20–21: Improving sim to real transfer
-05 Generalising over Multiple Experimental Datasets
-Data
-Handling Missing Data (NaNs)
-Voltage Cutoff and Termination Artifact Experiments
+* 01 Main pipeline
+* 02 Experimental data testing
+* 03 Constant current pipeline
+* 04 Experiments 20–21: Improving sim to real transfer
+* 05 Generalising over Multiple Experimental Datasets
+* Data
+* Handling Missing Data (NaNs)
+* Voltage Cutoff and Termination Artifact Experiments
 
 ## Future work
 * Extending classification beyond LFP and NMC to include additional chemistries, e.g. NCA batteries. 
