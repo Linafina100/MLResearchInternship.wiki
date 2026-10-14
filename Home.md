@@ -1,5 +1,45 @@
-Aim and ojbectives: 
-This research internship have investigated if a machine learning model can identify battery chemistry from partial discharge curves. In the first phase of hte project, during the model development, we have trained a machine leraning model to distinguish between LFP and NMC battery chemistries using only a final part of the discharge curve from simulated data. In the second phase of the project, experimental validation was introduced. The machine learning model was trained on simulated data and then evaluated of real, experimental, open-source data. This step assessed the transferability from simulated to experimental data. 
+# Aim and objective
+This research internship have investigated if a machine learning model can identify battery chemistry from partial discharge curves. 
+* Phase 1: In the first phase of hte project, during the model development, we have trained a machine leraning model to distinguish between LFP and NMC battery chemistries using only a final part of the discharge curve from simulated data. 
+* Phase 2: In the second phase of the project, experimental validation was introduced. The machine learning model was trained on simulated data and then evaluated of real, experimental, open-source data. This step assessed the transferability from simulated to experimental data. 
+
+## Why partial discharge (Low initial SOC) matters 
+In real-world recycling, sorting, and second-life applications, batteries most often arrive at the facility with arbitrary, unknown charge states. Often, the charge state is within the low-SOC zone, such as 30% or lower. 
+
+Relying on partial discharge curves presents a major engineering challenge due XXXXX (lack of data or voltage curve convergence?). Successfully classifying chemistry from partial, low-SOC profiles, is therefore critical for making automated sorting pipelines commercially and practically valuable. 
+
+# How to run
+## Quick set up guide
+* Clone the repository and navigate to the project directory:
+`git clone https://github.com/Linafina100/MLResearchInternship.git
+cd MLResearchInternship`
+
+* Set up the environment: Ensure you have Python 3.11+ and the required packages installed (using pip)
+`pip install...`
+
+## Run the pipeline 
+Run the pipeline by running the following scripts: 
+[insert final pipeline here]
+`python optimize_empa/........`
+
+## Key findings:
+[Rewrite this after all coding is done]
+* High Sim-to-Real Transferability: The machine learning models trained exclusively on simulated discharge data successfully generalize to physical, experimental open-source EMPA battery cells 
+* Operational Threshold (Low-SOC Zone): Chemistry sorting remains extremely reliable (>95% overall accuracy) down to 15% remaining charge and highly reliable (>90% overall accuracy) down to 10% remaining charge.
+* Model Performance: XGBoost consistently outperforms Random Forest in low-SOC and truncated regimes, benefiting strongly from robust feature scaling (such as ratio-to-median normalization).
+* Generalisation to several datasets: The model can generalise well on several experimental datasets simultaineously, but after X % remaining charge, accuracy drops significantly. 
 
 
-Wiki contents: 
+## Wiki contents
+01 Main pipeline
+02 Experimental data testing
+03 Constant current pipeline
+04 Experiments 20–21: Improving sim to real transfer
+05 Generalising over Multiple Experimental Datasets
+Data
+Handling Missing Data (NaNs)
+Voltage Cutoff and Termination Artifact Experiments
+
+## Future work
+* Extending classification beyond LFP and NMC to include additional chemistries, e.g. NCA batteries. 
+[fyll på]
