@@ -1,7 +1,7 @@
 # Aim and objective
 This research internship have investigated if a machine learning model can identify battery chemistry from partial discharge curves. 
-* Phase 1: In the first phase of hte project, during the model development, we have trained a machine leraning model to distinguish between LFP and NMC battery chemistries using only a final part of the discharge curve from simulated data. 
-* Phase 2: In the second phase of the project, experimental validation was introduced. The machine learning model was trained on simulated data and then evaluated of real, experimental, open-source data. This step assessed the transferability from simulated to experimental data. 
+* **Phase 1**: In the first phase of the project, during model development, a machine learning model was trained to distinguish between Lithium Iron Phosphate (LFP) and Nickel Manganese Cobalt (NMC) battery chemistries using simulated data, specifically focusing on only the final parts of discharge curves. 
+* **Phase 2**: In the second phase of the project, experimental validation was introduced. The machine learning model was trained on simulated data and then evaluated of real, experimental, open-source data. This step assessed the transferability from simulated to experimental data. 
 
 ## Why partial discharge (Low initial SOC) matters 
 In real-world recycling, sorting, and second-life applications, batteries most often arrive at the facility with arbitrary, unknown charge states. Often, the charge state is within the low-SOC zone, such as 30% or lower. 
