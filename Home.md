@@ -11,16 +11,25 @@ Relying on partial discharge curves presents a major engineering challenge due X
 # How to run
 ## Quick set up guide
 * Clone the repository and navigate to the project directory:
-`git clone https://github.com/Linafina100/MLResearchInternship.git
-cd MLResearchInternship`
+
+
+```text
+git clone https://github.com/Linafina100/MLResearchInternship.git
+cd MLResearchInternship
+```
+
 
 * Set up the environment: Ensure you have Python 3.11+ and the required packages installed (using pip)
-`pip install...`
+```text
+pip install...
+```
 
 ## Run the pipeline 
 Run the pipeline by running the following scripts: 
 [insert final pipeline here]
-`python optimize_empa/........`
+```text
+python optimize_empa/...
+```
 
 ## Key findings:
 [Rewrite this after all coding is done]
