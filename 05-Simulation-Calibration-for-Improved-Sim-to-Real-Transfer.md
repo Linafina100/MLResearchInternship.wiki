@@ -1,4 +1,4 @@
-Experiments 20 and 21 investigated the main differences between simulated and real battery data. Experiment 32 built on this work to address remaining mismatches, improve low SOC classification, and increase robustness across datasets.
+Experiments 20, _experiments/20_21_diffusivity_ocp_tuning/20_nmc_diffusivity_tuning_ and 21 _experiments/20_21_diffusivity_ocp_tuning/21_lfp_diffusivity_tuning_ investigated the main differences between simulated and real battery data. Experiment 32, _experiments/32_fixed_voltage_cutoff_soc_sweep_ built on this work to address remaining mismatches, improve low SOC classification, and increase robustness across datasets.
 
 ### Main findings
 
