@@ -1,6 +1,6 @@
 So far, all sim-to-real experiments (07, 16–21) have trained on synthetic PyBaMM data and been tested on the same small real dataset: 1 LFP and 3 NMC cells. The two calibration constants behind the best result in experiment 21 were also tuned directly to this dataset. This raises an important question: **do these settings generalize to other real datasets, or are they overfit to this specific dataset?**
 
-Experiment 32 tests that question by keeping the same trained pipeline and synthetic data, without resimulation, and evaluating it on completely independent real datasets. The first dataset used was the **EMPA dataset**, which contains 199 real coin cells (167 NMC, 32 LFP) from a different laboratory and cell format than the original dataset.
+Experiment 32, _experiments/32_fixed_voltage_cutoff_soc_sweep_ tests that question by keeping the same trained pipeline and synthetic data, without resimulation, and evaluating it on completely independent real datasets. The first dataset used was the **EMPA dataset**, which contains 199 real coin cells (167 NMC, 32 LFP) from a different laboratory and cell format than the original dataset.
 
 ### EMPA dataset and preprocessing
 
