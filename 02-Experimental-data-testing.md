@@ -1,8 +1,8 @@
-# Experimental data testing
 ## Introduction
-To determine the real-world applicability of the simulation-trained workflow, the machine learning pipeline was validated against experimental battery data.
+To determine the real-world applicability of the simulation-trained workflow, the machine learning pipeline was validated against experimental battery data. Below, initial testing of experimental data is described. Three datasets are tested. The first dataset is what is later reffered to as exp07 dataset, the CALCE data set and the EMPA dataset.
 
-## Test 1 (LINA)
+## exp07 Data Set
+This refers to _experiments/07_09_19_early_real_data_validation/07_real_lfp_nmc_test_.
 
 ### Retrieving data: 
 Due to the lack of large datasets containing both LFP and NMC batteries, two independent datasets were combined to evaluate the model on real battery data. The LFP data were obtained from a study published in 2024 (Pérez Vega-Leal, A., Perales Esteve, M. Á., &amp; Martínez Heredia, J. M., <em>Experimental dataset of charge and discharge tests of a LiFePO4 rechargeable battery</em>). The dataset contains measurements from a single real LFP cell (LiFePO4 32700, 6000 mAh) over 579 discharge cycles. Each cycle consists of a rest period, a 6 A discharge to a 2.5 V cutoff, and a second rest period, with approximately 1 Hz sampling.</p><p>This dataset was combined with data from Zhu et al. (<em>Nature Communications</em>, 2022), which contains measurements from three real NMC cells tested at different temperatures (CY25-05_1 #1, CY35-05_1-#1, and CY45-05_1-#1), with a total of 1,782 discharge cycles.
@@ -28,7 +28,8 @@ XGBoost | 24.84%
 The corrected sim to real test shows that the classifier trained on PyBaMM simulated data does <strong>not generalize to the real battery data</strong> with the current approach.</p><p>This is an important difference from the high accuracies obtained on simulated test data. Those results show that the model can distinguish LFP and NMC within the simulated data, but the same learned patterns do not transfer to the real cells.</p><p>The poor real world performance may be caused by differences between the simulated and real batteries, such as the PyBaMM parameter sets, sampling methods, discharge protocols, C rates, or the limited variation included in the simulations.</p><p>The results from the original real data test should therefore be considered invalid for evaluating chemistry classification, since the script was not performing the intended evaluation and the data contained strong device related confounding.</p><p>A useful next step would be to increase the variation in the simulated data, for example by using more NMC parameter sets, a wider range of C rates, and a wider range of SOH values, and then test whether this improves transfer to real battery data.
 
 
-## Test 2: CALCE experimental data
+## CALCE Data Set
+This refers to _experiments/07_09_19_early_real_data_validation/09_calce_data_integration_.
 
 ### Retrieving data
 To test the simulated training data pipeline on experimental data, the folder `experimental/09_calce_data_integration` was created. Experimental data was downloaded from the [CALCE Battery Data repository](https://calce.umd.edu/battery-data). Specifically, INR 18650-20R data for cell chemistry LiNiMnCo/Graphite (Samples 1 and 2 at 25°C) and A123 battery data (low-current OCV file at 25°C) for cell chemistry LiFePO4 were downloaded. 
@@ -89,3 +90,23 @@ weighted avg       1.00      1.00      1.00         4
 ```
 ## Conclusion
 This part of the project successfully established a functional Sim-to-Real framework where experimental data can be used to validate models trained entirely on synthetic simulation data. The evaluation yielded a 100% accuracy score but the test set was limited to 4 experimental battery cells. Moving forward, this validation pipeline needs to be expanded to a larger, more diverse collection of experimental batteries and aging states to ensure robust real-world generalization across varying operating conditions.
+
+## EMPA dataset
+This refers to _experiments/07_09_19_early_real_data_validation/19_empa_experimental_data_ and _experiments/22_29_sim_to_real_validation/22_empa_rocrate_sim_to_real_.
+
+The pipeline was then evaluated against the EMPA dataset, which consists of 199 real coin cells (167 NMC, 32 LFP) tested at 25°C. 
+
+#### Preprocessing and Data Fixes
+Because no cells in the EMPA dataset reached SOH=0.8 at the synthetic 0.1–0.2C range, the real test set was matched on SOH=0.8 but evaluated across its actual C-rate range of 0.07–1.3C. Three critical data-quality issues were fixed during preprocessing:
+*   **False discharge segments:** Spurious initial rest holds were rejected to prevent artificially inflated capacity calculations.
+*   **Data dropping:** Discharge segments were resampled to 80 capacity points to bypass a fixed absolute dQ threshold that was silently rejecting the tiny capacities of the coin cells.
+*   **Magnitude gap:** Real coin cell capacities (1–13 mAh) were rescaled to the synthetic capacity scale (0–2.0 Ah) to ensure dV/dQ magnitude compared depth-of-discharge correctly across vastly different cell sizes.
+
+#### Results
+The calibrated pipeline generalized successfully without requiring any resimulation. 
+*   **Random Forest:** Achieved 97.89% balanced accuracy, remaining the most robust model with 1.000 LFP recall and 0.958 NMC recall[cite: 2].
+*   **XGBoost:** Achieved 92.71% balanced accuracy, driven lower by misclassifying some real LFP cycles as NMC (LFP recall 0.864)[cite: 2].
+*   Feature importance confirmed the model relied on a well-populated target zone, with `dV_dQ_V_3.0_2.9` acting as the top feature (45.4% importance).
+
+#### Conclusion
+The results confirm that the calibration constants capture genuine differences in LFP/NMC discharge curve shapes. They successfully transferred to a dataset from a different laboratory, using a different cell format, and operating at a wider C-rate range, proving the model was not overfit to the original test dataset.
