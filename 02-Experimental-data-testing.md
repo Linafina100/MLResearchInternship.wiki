@@ -1,7 +1,7 @@
 ## Introduction
 To determine the real-world applicability of the simulation-trained workflow, the machine learning pipeline was validated against experimental battery data. Below, initial testing of experimental data is described. Three datasets are tested. The first dataset is what is later reffered to as exp07 dataset, the CALCE data set and the EMPA dataset.
 
-## exp07 Data Set
+## exp07 Dataset
 This refers to _experiments/07_09_19_early_real_data_validation/07_real_lfp_nmc_test_.
 
 ### Retrieving data: 
@@ -28,7 +28,7 @@ XGBoost | 24.84%
 The corrected sim to real test shows that the classifier trained on PyBaMM simulated data does <strong>not generalize to the real battery data</strong> with the current approach.</p><p>This is an important difference from the high accuracies obtained on simulated test data. Those results show that the model can distinguish LFP and NMC within the simulated data, but the same learned patterns do not transfer to the real cells.</p><p>The poor real world performance may be caused by differences between the simulated and real batteries, such as the PyBaMM parameter sets, sampling methods, discharge protocols, C rates, or the limited variation included in the simulations.</p><p>The results from the original real data test should therefore be considered invalid for evaluating chemistry classification, since the script was not performing the intended evaluation and the data contained strong device related confounding.</p><p>A useful next step would be to increase the variation in the simulated data, for example by using more NMC parameter sets, a wider range of C rates, and a wider range of SOH values, and then test whether this improves transfer to real battery data.
 
 
-## CALCE Data Set
+## CALCE Dataset
 This refers to _experiments/07_09_19_early_real_data_validation/09_calce_data_integration_.
 
 ### Retrieving data
