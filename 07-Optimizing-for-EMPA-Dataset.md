@@ -18,9 +18,9 @@ At Initial_SOC = 0.1, the model initially performed poorly because the ratio to 
 ### 06_pooled_model_full_soc_range
 Abandons per-SOC specialization entirely, reframing the goal as one model robust to any unknown test-time SOC rather than per-bucket accuracy maximization. Replaces the rest-initialized synthetic generator (Initial_SOC>=0.5 floor) with continuous-discharge-truncation: each synthetic cell is simulated as one full discharge, then sliced into all 12 target SOC points, yielding a genuinely full-range (0.05–1.0) pooled training set. Trains ONE Random Forest and ONE XGBoost on the combined set. Random Forest's earlier collapse is fixed completely (96.88–98.47%, matching XGBoost's 97.19–99.08%), confirming it was a per-SOC-specialization training-set-size artifact, not an RF or data problem. Accuracy-vs-SOC is now flat, with no low-SOC cliff.
 
-<img width="1200" height="750" alt="image" src="https://github.com/user-attachments/assets/258867fc-c926-4409-86a7-29347de3beb1" />
+<img width="1200" alt="image" src="https://github.com/user-attachments/assets/258867fc-c926-4409-86a7-29347de3beb1" />
 
 ### 07_mlp_rbf_comparison
 Reuses attempt 06's pipeline and data unchanged, adding a Multi-Layer Perceptron and an RBF-kernel SVM alongside Random Forest and XGBoost, to test whether the pooled full-range result generalizes beyond tree-based ensembles. MLP matches RF/XGBoost closely (97.11–99.12% balanced accuracy, same flat SOC curve, no hyperparameter tuning). The RBF SVM works but trails by a consistent 3–7 points (91.90–95.69%), not degenerate, just a weaker untuned baseline. Confirms attempt 06's result isn't tree-ensemble-specific.
-<img width="1200" height="750" alt="image" src="https://github.com/user-attachments/assets/fbaa0083-474a-466b-a9ea-ea7e748eaf32" />
+<img width="1200" alt="image" src="https://github.com/user-attachments/assets/fbaa0083-474a-466b-a9ea-ea7e748eaf32" />
 
