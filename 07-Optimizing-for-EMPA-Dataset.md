@@ -22,5 +22,7 @@ Abandons per-SOC specialization entirely, reframing the goal as one model robust
 
 ### 07_mlp_rbf_comparison
 Reuses attempt 06's pipeline and data unchanged, adding a Multi-Layer Perceptron and an RBF-kernel SVM alongside Random Forest and XGBoost, to test whether the pooled full-range result generalizes beyond tree-based ensembles. MLP matches RF/XGBoost closely (97.11–99.12% balanced accuracy, same flat SOC curve, no hyperparameter tuning). The RBF SVM works but trails by a consistent 3–7 points (91.90–95.69%), not degenerate, just a weaker untuned baseline. Confirms attempt 06's result isn't tree-ensemble-specific.
-<img width="1200" alt="image" src="https://github.com/user-attachments/assets/fbaa0083-474a-466b-a9ea-ea7e748eaf32" />
+
+<img width="1200" alt="image" src="https://github.com/user-attachments/assets/34e7ca27-b5ee-4189-843e-a3fd7c71b4f3" />
+
 
