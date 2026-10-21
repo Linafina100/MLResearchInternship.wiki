@@ -1,4 +1,4 @@
-In experiments/11_15_termination_artifact_investigation and Stage 1 of experiments/32_fixed_voltage_cutoff_soc_sweep investigated how voltage cutoffs and simulation termination affect the extracted dV/dQ features and battery chemistry classification. The aim was to determine whether unexpectedly high accuracy at low SOC was caused by termination artifacts and whether using a common voltage cutoff could improve consistency across datasets.
+Because an unexpectedly high accuracy at low SOC was observed, termination artifacts were investigated. More specifically, a common voltage cutoff was investigated, and whether this could improve consistency across datasets. This was tested in experiments/11_15_termination_artifact_investigation and Stage 1 of experiments/32_fixed_voltage_cutoff_soc_sweep.
 
 ### Main findings
 
