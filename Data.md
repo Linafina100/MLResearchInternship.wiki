@@ -1,3 +1,4 @@
+The pipeline was evaluated with 6 independent, experimental datasets: CALCE, Single-Cell LFP Degradation Dataset and Multi-Temperature NMC Degradation Dataset (combined to dataset named exp07 in this project), EMPA, SNL. More information about these datasets can be found below.
 
 # Center for advanced life cycle engineering (CALCE), University of Maryland
 ## References
