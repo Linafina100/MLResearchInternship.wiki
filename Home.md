@@ -10,7 +10,7 @@ Relying on partial discharge curves presents a major engineering challenge due t
 
 
 # How to run
-For how to run, see README.md in root. 
+For how to run, see README.md in root (https://github.com/Linafina100/MLResearchInternship)
 
 ## Key findings:
 <img width="576" height="353" alt="image" src="https://github.com/user-attachments/assets/034ef29b-2c14-4037-ad22-72df544f25f8" />
