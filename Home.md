@@ -10,38 +10,21 @@ Relying on partial discharge curves presents a major engineering challenge due t
 
 
 # How to run
-## Quick set up guide
-* Clone the repository and navigate to the project directory:
-
-
-```text
-git clone https://github.com/Linafina100/MLResearchInternship.git
-cd MLResearchInternship
-```
-
-
-* Set up the environment: Ensure you have Python 3.11+ and the required packages installed (using pip)
-```text
-pip install...
-```
-
-## Run the pipeline 
-Run the pipeline by running the following scripts: 
-```text
-python optimize_empa/...
-```
+For how to run, see README.md in root. 
 
 ## Key findings:
 <img width="576" height="353" alt="image" src="https://github.com/user-attachments/assets/034ef29b-2c14-4037-ad22-72df544f25f8" />
-
-
 * High Sim-to-Real Transferability: The machine learning models trained exclusively on simulated discharge data successfully generalize to physical, experimental open-source EMPA battery cells 
-* Operational Threshold (Low-SOC Zone): Chemistry sorting remains extremely reliable for all investigated initial SOC points (all the way down to 
-* Model Performance: XGBoost consistently outperforms Random Forest in low-SOC and truncated regimes, benefiting strongly from robust feature scaling (such as ratio-to-median normalization).
-* Generalisation to several datasets: The model can generalise well on several experimental datasets simultaineously, but after X % remaining charge, accuracy drops significantly. 
+* Operational Threshold (Low-SOC Zone): Chemistry sorting remains extremely reliable for all investigated initial SOC points (all the way down to the lowest SOC starting point of 0.05. 
+
+<img width="436" height="282" alt="image" src="https://github.com/user-attachments/assets/f1454cc0-5867-477a-a081-0aff363d24a0" />
+
+
+* Generalisation to several datasets: The model can generalise well on several experimental datasets simultaineously, but after 50% remaining charge, accuracy drops significantly. This is due to the large varaitino between the used open source datasets. 
 
 
 ## Wiki contents
+The wiki chapters contain problems we have occured along the project, and how those have been overcome. 
 * 01 Main pipeline
 * 02 Experimental data testing
 * 03 Constant current pipeline
@@ -52,5 +35,4 @@ python optimize_empa/...
 * Voltage Cutoff and Termination Artifact Experiments
 
 ## Future work
-* Extending classification beyond LFP and NMC to include additional chemistries, e.g. NCA batteries. 
-[fyll på]
+add from rapport stena when done
