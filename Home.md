@@ -69,7 +69,8 @@ Relying on partial discharge curves presents a major engineering challenge due t
 
 <figure>
   <img width="436" height="282" alt="Generalization Across Multiple Datasets" src="https://github.com/user-attachments/assets/f1454cc0-5867-477a-a081-0aff363d24a0" />
-  <figcaption><em><b>Figure 2:</b> Model accuracy across multiple datasets. Accuracy drops significantly past 50% remaining charge due to dataset variation.</em></figcaption>
+
+<figcaption><em><b>Figure 2:</b> Model accuracy across multiple datasets. Accuracy drops significantly past 50% remaining charge due to dataset variation.</em></figcaption>
 </figure>
 
 * **Generalization to Several Datasets:** The model generalizes well across several experimental datasets simultaneously, but accuracy drops significantly after 50% remaining charge. This is due to large variations between the open-source datasets.
@@ -86,14 +87,15 @@ For setup and execution details, see the [`README.md`](https://github.com/Linafi
 
 The wiki chapters document technical challenges encountered throughout the project lifecycle and the methodologies used to overcome them:
 
-* **01 Main Pipeline**
-* **02 Experimental Data Testing**
-* **03 Constant Current Pipeline**
-* **04 Experiments 20–21:** Improving Sim-to-Real Transfer
-* **05 Generalising Over Multiple Experimental Datasets**
-* **Data:**
-  * Handling Missing Data (`NaN`s)
-  * Voltage Cutoff and Termination Artifact Experiments
+
+* 01 Main pipeline
+* 02 Experimental data testing
+* 03 Constant current pipeline
+* 04 Experiments 20–21: Improving sim to real transfer
+* 05 Generalising over Multiple Experimental Datasets
+* Data
+* Handling Missing Data (NaNs)
+* Voltage Cutoff and Termination Artifact Experiments
 
 ---
 
