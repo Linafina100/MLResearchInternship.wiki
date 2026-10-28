@@ -19,6 +19,7 @@ Relying on partial discharge curves presents a major engineering challenge due t
 
 <figure>
   <img width="576" height="353" alt="Sim-to-Real Transferability Performance" src="https://github.com/user-attachments/assets/034ef29b-2c14-4037-ad22-72df544f25f8" />
+<br>
   <figcaption><em><b>Figure 1:</b> Sim-to-Real classification performance showing model generalization down to an initial SOC threshold of 0.05.</em></figcaption>
 </figure>
 
