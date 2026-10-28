@@ -6,7 +6,8 @@ This research internship have investigated if a machine learning model can ident
 ## Why partial discharge (Low initial SOC) matters 
 In real-world recycling, sorting, and second-life applications, batteries most often arrive at the facility with arbitrary, unknown charge states. Often, the charge state is within the low-SOC zone, such as 30% or lower. 
 
-Relying on partial discharge curves presents a major engineering challenge due XXXXX (lack of data or voltage curve convergence?). Successfully classifying chemistry from partial, low-SOC profiles, is therefore critical for making automated sorting pipelines commercially and practically valuable. 
+Relying on partial discharge curves presents a major engineering challenge due to both voltage curve convergence and lack of robust partial-profile data. Successfully classifying chemistry from partial, low-SOC profiles, is therefore critical for making automated sorting pipelines commercially and practically valuable. 
+
 
 # How to run
 ## Quick set up guide
@@ -26,15 +27,16 @@ pip install...
 
 ## Run the pipeline 
 Run the pipeline by running the following scripts: 
-[insert final pipeline here]
 ```text
 python optimize_empa/...
 ```
 
 ## Key findings:
-[Rewrite this after all coding is done]
+<img width="576" height="353" alt="image" src="https://github.com/user-attachments/assets/034ef29b-2c14-4037-ad22-72df544f25f8" />
+
+
 * High Sim-to-Real Transferability: The machine learning models trained exclusively on simulated discharge data successfully generalize to physical, experimental open-source EMPA battery cells 
-* Operational Threshold (Low-SOC Zone): Chemistry sorting remains extremely reliable (>95% overall accuracy) down to 15% remaining charge and highly reliable (>90% overall accuracy) down to 10% remaining charge.
+* Operational Threshold (Low-SOC Zone): Chemistry sorting remains extremely reliable for all investigated initial SOC points (all the way down to 
 * Model Performance: XGBoost consistently outperforms Random Forest in low-SOC and truncated regimes, benefiting strongly from robust feature scaling (such as ratio-to-median normalization).
 * Generalisation to several datasets: The model can generalise well on several experimental datasets simultaineously, but after X % remaining charge, accuracy drops significantly. 
 
